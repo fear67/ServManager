@@ -1,0 +1,641 @@
+{
+  "info": {
+    "_postman_id": "338cc4df-6722-4ef9-bf32-1dd0060b0790",
+    "name": "ServManagerTests",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "60000515",
+    "_collection_link": "https://go.postman.co/collection/60000515-338cc4df-6722-4ef9-bf32-1dd0060b0790?source=collection_link"
+  },
+  "item": [
+    {
+      "name": "POST 01. Authenticate",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Токен успешно получен!\", function () {\r\n    pm.response.to.have.status(200);\r\n    \r\n    // Парсим ответ от Supabase\r\n    const jsonData = pm.response.json();\r\n    \r\n    // Вытаскиваем тот самый JWT-токен\r\n    const token = jsonData.access_token;\r\n    \r\n    // Постман САМ записывает его в переменную!\r\n    pm.environment.set(\"user_token\", token);\r\n    console.log(\"Токен сохранен автоматически!\");\r\n});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n  \"email\": \"test@example.com\",\r\n  \"password\": \"123456\"\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/auth/v1/token?grant_type=password&apikey={{anon_key}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "auth",
+            "v1",
+            "token"
+          ],
+          "query": [
+            {
+              "key": "grant_type",
+              "value": "password"
+            },
+            {
+              "key": "apikey",
+              "value": "{{anon_key}}"
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "POST 02. Register New Server",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "// 1. Проверяем, что сервер успешно создался (HTTP 201 Created)\r\npm.test(\"Status code is 201 Created\", function () {\r\n    pm.response.to.have.status(201);\r\n});\r\n\r\n// 2. Проверяем скорость ответа (требование ТЗ: < 500мс)\r\npm.test(\"Response time is less than 500ms\", function () {\r\n    pm.expect(pm.response.responseTime).to.be.below(500);\r\n});\r\n\r\n// 3. Парсим ответ и сохраняем UUID созданного сервера\r\npm.test(\"Server successfully registered and ID stored\", function () {\r\n    const jsonData = pm.response.json();\r\n    \r\n    // Supabase при Prefer: return=representation возвращает массив объектов [{...}]\r\n    pm.expect(jsonData).to.be.an('array').that.is.not.empty;\r\n    pm.expect(jsonData[0]).to.have.property('id');\r\n    \r\n    // Вытаскиваем ID и сохраняем в переменные коллекции\r\n    const serverId = jsonData[0].id;\r\n    pm.collectionVariables.set(\"current_server_id\", serverId);\r\n    console.log(\"Saved current_server_id: \" + serverId);\r\n});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{user_token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "POST",
+        "header": [
+          {
+            "key": "apikey",
+            "value": "{{anon_key}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Prefer",
+            "value": "return=representation"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n  \"Name\": \"Production Nginx Linux\",\r\n  \"Owner\": \"61a8f67e-8cc4-4d5d-bdbf-09dad0d59215\", \r\n  \"IP\": \"192.168.1.100\",\r\n  \"OC\": \"Ubuntu 24.04 LTS\",\r\n  \"OC_type\": \"Linux\"\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/rest/v1/Server_list",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "rest",
+            "v1",
+            "Server_list"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "POST 03. Send Agent Telemetry",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status code is 201 Created\", function () {\r\n    pm.response.to.have.status(201);\r\n});\r\n\r\npm.test(\"Telemetry response time is under 500ms\", function () {\r\n    pm.expect(pm.response.responseTime).to.be.below(500);\r\n});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{user_token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n  \"datetime\": \"2026-10-27T14:30:00Z\",\r\n  \"Server\": \"{{current_server_id}}\",\r\n  \"CPU_usage\": 42,\r\n  \"RAM_usage\": 68,\r\n  \"UPtime\": 345600,\r\n  \"Disk_usage\": 54,\r\n  \"Disk_usage_percantage\": 54\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/rest/v1/Server_logs?apikey={{anon_key}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "rest",
+            "v1",
+            "Server_logs"
+          ],
+          "query": [
+            {
+              "key": "apikey",
+              "value": "{{anon_key}}"
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "POST 04. Send Agent Telemetry (Negative - Bad Data)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status code is 400 Bad Request\", function () {\r\n    pm.response.to.have.status(400);\r\n});\r\n\r\npm.test(\"Database rejected string for integer type\", function () {\r\n    const jsonData = pm.response.json();\r\n    pm.expect(jsonData).to.have.property('code');\r\n    // Код ошибки PostgreSQL для неверного типа данных — 22P02\r\n    pm.expect(jsonData.code).to.equal('22P02'); \r\n});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{user_token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n  \"datetime\": \"2026-10-27T14:30:00Z\",\r\n  \"Server\": \"{{current_server_id}}\",\r\n  \"CPU_usage\": \"критическая_нагрузка\", \r\n  \"RAM_usage\": 68\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/rest/v1/Server_logs",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "rest",
+            "v1",
+            "Server_logs"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "POST 05. Create Terminal Command (Positive)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status code is 201 Created\", function () {\r\n    pm.response.to.have.status(201);\r\n});\r\n\r\npm.test(\"Command successfully queued and ID stored\", function () {\r\n    const jsonData = pm.response.json();\r\n    pm.expect(jsonData).to.be.an('array').that.is.not.empty;\r\n\r\n    // В скрипте id типа bigint, вытаскиваем его из первого элемента\r\n    const commandId = jsonData[0].id;\r\n    pm.collectionVariables.set(\"current_command_id\", commandId);\r\n    console.log(\"Saved current_command_id: \" + commandId);\r\n});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{user_token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "POST",
+        "header": [
+          {
+            "key": "apikey",
+            "value": "{{anon_key}}"
+          },
+          {
+            "key": "Prefer",
+            "value": "return=representation"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n  \"sender\": \"61a8f67e-8cc4-4d5d-bdbf-09dad0d59215\",\r\n  \"server\": \"{{current_server_id}}\",\r\n  \"command\": \"sudo systemctl restart nginx\",\r\n  \"status\": \"In_queue\",\r\n  \"datetime_execution\": \"2026-11-11T12:00:00Z\"\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/rest/v1/Commands_queue",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "rest",
+            "v1",
+            "Commands_queue"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "GET 06. Agent Fetch Pending Commands",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "apikey",
+            "value": "{{anon_key}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/rest/v1/Commands_queue?server=eq.{{current_server_id}}&status=eq.In_queue",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "rest",
+            "v1",
+            "Commands_queue"
+          ],
+          "query": [
+            {
+              "key": "server",
+              "value": "eq.{{current_server_id}}"
+            },
+            {
+              "key": "status",
+              "value": "eq.In_queue"
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "GET 07. Access Denied For Strangers (RLS Check)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": ""
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "POST 08. Configure Server Parameters (Positive)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status code is 201 Created\", function () {\r\n    pm.response.to.have.status(201);\r\n});\r\n\r\npm.test(\"Parameters configured within normal response time\", function () {\r\n    pm.expect(pm.response.responseTime).to.be.below(500);\r\n});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{user_token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "POST",
+        "header": [
+          {
+            "key": "apikey",
+            "value": "{{anon_key}}"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n  \"id\": \"{{current_server_id}}\",\r\n  \"CPU_threshold\": 85,\r\n  \"RAM_threshold\": 90,\r\n  \"disk_threshold\": 80,\r\n  \"heartbeat_timeout\": 45,\r\n  \"maintenance_mode\": false\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/rest/v1/Parameters",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "rest",
+            "v1",
+            "Parameters"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "PATCH 9. Update Parameters (Negative - Overflow)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": ""
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "POST 10. Assign Server to User (Positive)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status code is 201 Created - Server assigned\", function () {\r\n    pm.response.to.have.status(201);\r\n});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{user_token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "POST",
+        "header": [
+          {
+            "key": "apikey",
+            "value": "{{anon_key}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n  \"Server\": \"{{current_server_id}}\",\r\n  \"User\": \"2c12d800-e286-4bb0-b143-bf0bbb1ccf48\"\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/rest/v1/User_Servers",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "rest",
+            "v1",
+            "User_Servers"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "POST 11. Create Server Group",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status code is 201 Created - Group created\", function () {\r\n    pm.response.to.have.status(201);\r\n});\r\n\r\npm.test(\"Group ID successfully intercepted\", function () {\r\n    const jsonData = pm.response.json();\r\n    pm.expect(jsonData).to.be.an('array').that.is.not.empty;\r\n\r\n    const groupId = jsonData[0].id; // Сохраняем UUID новой группы\r\n    pm.collectionVariables.set(\"current_group_id\", groupId);\r\n    console.log(\"Saved current_group_id: \" + groupId);\r\n});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{user_token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "POST",
+        "header": [
+          {
+            "key": "apikey",
+            "value": "{{anon_key}}"
+          },
+          {
+            "key": "Prefer",
+            "value": "return=representation"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n  \"name\": \"Critical Infrastructure\",\r\n  \"User\": \"61a8f67e-8cc4-4d5d-bdbf-09dad0d59215\"\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/rest/v1/Server_groups",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "rest",
+            "v1",
+            "Server_groups"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "POST 12. Add Server to Group",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status code is 201 Created - Server added to group\", function () {\r\n    pm.response.to.have.status(201);\r\n});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{user_token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n  \"server\": \"{{current_server_id}}\",\r\n  \"group\": \"{{current_group_id}}\"\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/rest/v1/Group_server_list?apikey={{anon_key}}&Prefer=return=representation",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "rest",
+            "v1",
+            "Group_server_list"
+          ],
+          "query": [
+            {
+              "key": "apikey",
+              "value": "{{anon_key}}"
+            },
+            {
+              "key": "Prefer",
+              "value": "return=representation"
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "POST 13. Add Non-Existent Server to Group (FK Violation)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status code is 400 Bad Request - FK Blocked\", function () {\r\n    pm.response.to.have.status(400);\r\n});\r\n\r\npm.test(\"Database prevented orphaned record\", function () {\r\n    const jsonData = pm.response.json();\r\n    pm.expect(jsonData).to.have.property('code');\r\n    // Код ошибки PostgreSQL для foreign_key_violation — 23503\r\n    pm.expect(jsonData.code).to.equal('23503');\r\n});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{user_token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "POST",
+        "header": [
+          {
+            "key": "apikey",
+            "value": "{{anon_key}}"
+          },
+          {
+            "key": "Prefer",
+            "value": "return=representation"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n  \"server\": \"00000000-0000-0000-0000-000000000000\", \r\n  \"group\": \"{{current_group_id}}\"\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/rest/v1/Group_server_list",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "rest",
+            "v1",
+            "Group_server_list"
+          ]
+        }
+      },
+      "response": []
+    }
+  ],
+  "variable": [
+    {
+      "key": "current_server_id",
+      "value": ""
+    },
+    {
+      "key": "current_command_id",
+      "value": ""
+    },
+    {
+      "key": "current_group_id",
+      "value": ""
+    }
+  ]
+}
