@@ -1,58 +1,114 @@
 package com.example.servmanager.ui.theme
 
-import android.app.Activity
-import android.os.Build
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
-import androidx.compose.material3.dynamicDarkColorScheme
-import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.platform.LocalContext
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.ui.graphics.Color
+
+@Immutable
+data class ExtendedColors(
+    val textBrand: Color,
+    val bgField: Color,
+    val borderCard: Color,
+    val bgSuccess: Color,
+    val textSuccess: Color,
+    val bgError: Color,
+    val textError: Color,
+    val bgWarning: Color,
+    val textWarning: Color,
+    val bgNeutral: Color,
+    val textNeutral: Color
+)
+
+val LocalExtendedColors = staticCompositionLocalOf {
+    ExtendedColors(
+        textBrand = Color.Unspecified,
+        bgField = Color.Unspecified,
+        borderCard = Color.Unspecified,
+        bgSuccess = Color.Unspecified,
+        textSuccess = Color.Unspecified,
+        bgError = Color.Unspecified,
+        textError = Color.Unspecified,
+        bgWarning = Color.Unspecified,
+        textWarning = Color.Unspecified,
+        bgNeutral = Color.Unspecified,
+        textNeutral = Color.Unspecified
+    )
+}
 
 private val DarkColorScheme = darkColorScheme(
-    primary = Purple80,
-    secondary = PurpleGrey80,
-    tertiary = Pink80
+    primary = DarkPrimary,
+    background = DarkBackground,
+    surface = DarkSurface,
+    onPrimary = Color.White,
+    onBackground = DarkTextMain,
+    onSurface = DarkTextMain,
+    onSurfaceVariant = DarkTextMuted,
+    outline = DarkBorderCard
 )
 
 private val LightColorScheme = lightColorScheme(
-    primary = Purple40,
-    secondary = PurpleGrey40,
-    tertiary = Pink40
-
-    /* Other default colors to override
-    background = Color(0xFFFFFBFE),
-    surface = Color(0xFFFFFBFE),
+    primary = LightPrimary,
+    background = LightBackground,
+    surface = LightSurface,
     onPrimary = Color.White,
-    onSecondary = Color.White,
-    onTertiary = Color.White,
-    onBackground = Color(0xFF1C1B1F),
-    onSurface = Color(0xFF1C1B1F),
-    */
+    onBackground = LightTextMain,
+    onSurface = LightTextMain,
+    onSurfaceVariant = LightTextMuted,
+    outline = LightBorderCard
+)
+
+private val DarkExtendedColors = ExtendedColors(
+    textBrand = DarkTextBrand,
+    bgField = DarkBgField,
+    borderCard = DarkBorderCard,
+    bgSuccess = DarkBgSuccess,
+    textSuccess = DarkTextSuccess,
+    bgError = DarkBgError,
+    textError = DarkTextError,
+    bgWarning = DarkBgWarning,
+    textWarning = DarkTextWarning,
+    bgNeutral = DarkBgNeutral,
+    textNeutral = DarkTextNeutral
+)
+
+private val LightExtendedColors = ExtendedColors(
+    textBrand = LightTextBrand,
+    bgField = LightBgField,
+    borderCard = LightBorderCard,
+    bgSuccess = LightBgSuccess,
+    textSuccess = LightTextSuccess,
+    bgError = LightBgError,
+    textError = LightTextError,
+    bgWarning = LightBgWarning,
+    textWarning = LightTextWarning,
+    bgNeutral = LightBgNeutral,
+    textNeutral = LightTextNeutral
 )
 
 @Composable
 fun ServManagerTheme(
-    darkTheme: Boolean = isSystemInDarkTheme(),
-    // Dynamic color is available on Android 12+
-    dynamicColor: Boolean = true,
+    darkTheme: Boolean = true,
     content: @Composable () -> Unit
 ) {
-    val colorScheme = when {
-        dynamicColor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S -> {
-            val context = LocalContext.current
-            if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
-        }
+    val colorScheme = if (darkTheme) DarkColorScheme else LightColorScheme
+    val extendedColors = if (darkTheme) DarkExtendedColors else LightExtendedColors
 
-        darkTheme -> DarkColorScheme
-        else -> LightColorScheme
+    CompositionLocalProvider(LocalExtendedColors provides extendedColors) {
+        MaterialTheme(
+            colorScheme = colorScheme,
+            typography = Typography,
+            content = content
+        )
     }
+}
 
-    MaterialTheme(
-        colorScheme = colorScheme,
-        typography = Typography,
-        content = content
-    )
+object ServManagerTheme {
+    val colors: ExtendedColors
+        @Composable
+        get() = LocalExtendedColors.current
 }
