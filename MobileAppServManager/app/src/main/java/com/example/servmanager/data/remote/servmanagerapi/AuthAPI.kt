@@ -1,5 +1,7 @@
 package com.example.servmanager.data.remote.servmanagerapi
 
+import com.example.servmanager.data.remote.dto.AuthResponseDto
+import com.example.servmanager.data.remote.dto.LoginRequestDto
 import com.example.servmanager.domain.models.Profile
 import retrofit2.http.*
 
