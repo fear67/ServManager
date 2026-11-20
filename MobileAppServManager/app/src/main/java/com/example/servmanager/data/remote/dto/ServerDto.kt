@@ -54,3 +54,37 @@ data class ServerParametersDto(
     @SerialName("maintenance_mode")
     val maintenanceMode: Boolean = false
 )
+
+@Serializable
+data class ServerLogDto(
+    val id: String? = null,
+    @SerialName("created_at")
+    val createdAt: String? = null,
+    val datetime: String,
+    @SerialName("Server")
+    val server: String,
+    @SerialName("CPU_usage")
+    val cpuUsage: Int? = null,
+    @SerialName("RAM_usage")
+    val ramUsage: Int? = null,
+    @SerialName("UPtime")
+    val uptime: Long? = null,
+    @SerialName("Disk_usage")
+    val diskUsage: Int? = null,
+    @SerialName("Disk_usage_percantage")
+    val diskUsagePercentage: Int? = null
+)
+
+@Serializable
+data class ServerEventDto(
+    val id: String? = null,
+    @SerialName("created_at")
+    val createdAt: String? = null,
+    @SerialName("datetime_start")
+    val datetimeStart: String? = null,
+    @SerialName("datetime_end")
+    val datetimeEnd: String? = null,
+    val server: String,
+    val type: String = "info",
+    val status: String? = "active"
+)

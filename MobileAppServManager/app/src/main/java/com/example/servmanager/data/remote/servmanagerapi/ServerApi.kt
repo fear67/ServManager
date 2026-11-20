@@ -2,60 +2,60 @@ package com.example.servmanager.data.remote.servmanagerapi
 
 import com.example.servmanager.data.remote.dto.CreateGroupRequestDto
 import com.example.servmanager.data.remote.dto.CreateServerRequestDto
-import com.example.servmanager.domain.models.GroupServerLink
-import com.example.servmanager.domain.models.Server
-import com.example.servmanager.domain.models.ServerGroup
-import com.example.servmanager.domain.models.ServerParameters
+import com.example.servmanager.data.remote.dto.GroupServerLinkDto
+import com.example.servmanager.data.remote.dto.ServerDto
+import com.example.servmanager.data.remote.dto.ServerGroupDto
+import com.example.servmanager.data.remote.dto.ServerParametersDto
 import retrofit2.http.*
 
 interface ServerApi {
 
     @GET("rest/v1/Server_list")
-    suspend fun getServers(): List<Server>
+    suspend fun getServers(): List<ServerDto>
 
     @GET("rest/v1/Server_list")
     suspend fun getServerById(
-        @Query("id") idFilter: String // "eq.$serverId"
-    ): List<Server>
+        @Query("id") idFilter: String
+    ): List<ServerDto>
 
     @Headers("Prefer: return=representation")
     @POST("rest/v1/Server_list")
     suspend fun registerServer(
         @Body request: CreateServerRequestDto
-    ): List<Server>
+    ): List<ServerDto>
 
     @DELETE("rest/v1/Server_list")
     suspend fun deleteServer(
-        @Query("id") idFilter: String // "eq.$serverId"
+        @Query("id") idFilter: String
     )
 
     @GET("rest/v1/Parameters")
     suspend fun getServerParameters(
-        @Query("id") idFilter: String // "eq.$serverId"
-    ): List<ServerParameters>
+        @Query("id") idFilter: String
+    ): List<ServerParametersDto>
 
     @PATCH("rest/v1/Parameters")
     suspend fun updateServerParameters(
-        @Query("id") idFilter: String, // "eq.$serverId"
-        @Body parameters: ServerParameters
+        @Query("id") idFilter: String,
+        @Body parameters: ServerParametersDto
     )
 
     @GET("rest/v1/Server_groups")
-    suspend fun getGroups(): List<ServerGroup>
+    suspend fun getGroups(): List<ServerGroupDto>
 
     @Headers("Prefer: return=representation")
     @POST("rest/v1/Server_groups")
     suspend fun createGroup(
         @Body request: CreateGroupRequestDto
-    ): List<ServerGroup>
+    ): List<ServerGroupDto>
 
     @POST("rest/v1/Group_server_list")
     suspend fun assignServerToGroup(
-        @Body link: GroupServerLink
+        @Body link: GroupServerLinkDto
     )
 
     @GET("rest/v1/Group_server_list")
     suspend fun getGroupLinks(
-        @Query("group") groupFilter: String // "eq.$groupId"
-    ): List<GroupServerLink>
+        @Query("group") groupFilter: String
+    ): List<GroupServerLinkDto>
 }

@@ -2,6 +2,7 @@ package com.example.servmanager.data.remote.servmanagerapi
 
 import com.example.servmanager.data.remote.dto.AuthResponseDto
 import com.example.servmanager.data.remote.dto.LoginRequestDto
+import com.example.servmanager.data.remote.dto.ProfileDto
 import com.example.servmanager.domain.models.Profile
 import retrofit2.http.*
 
@@ -15,12 +16,12 @@ interface AuthApi {
 
     @GET("rest/v1/Profile")
     suspend fun getProfile(
-        @Query("id") idFilter: String // "eq.$userId"
-    ): List<Profile>
+        @Query("id") idFilter: String
+    ): List<ProfileDto>
 
     @PATCH("rest/v1/Profile")
     suspend fun updatePushSettings(
-        @Query("id") idFilter: String, // "eq.$userId"
+        @Query("id") idFilter: String,
         @Body body: Map<String, Boolean>
     )
 }
