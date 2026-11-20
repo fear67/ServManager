@@ -1,0 +1,24 @@
+package com.example.servmanager.data.remote.servmanagerapi
+
+import com.example.servmanager.domain.models.Profile
+import retrofit2.http.*
+
+interface AuthApi {
+
+    @POST("auth/v1/token")
+    suspend fun login(
+        @Query("grant_type") grantType: String = "password",
+        @Body request: LoginRequestDto
+    ): AuthResponseDto
+
+    @GET("rest/v1/Profile")
+    suspend fun getProfile(
+        @Query("id") idFilter: String // "eq.$userId"
+    ): List<Profile>
+
+    @PATCH("rest/v1/Profile")
+    suspend fun updatePushSettings(
+        @Query("id") idFilter: String, // "eq.$userId"
+        @Body body: Map<String, Boolean>
+    )
+}
