@@ -6,8 +6,6 @@ import androidx.room3.OnConflictStrategy
 import androidx.room3.Query
 import com.example.servmanager.data.local.entities.ServerEventEntity
 import com.example.servmanager.data.local.entities.ServerLogEntity
-import com.example.servmanager.data.local.entity.ServerEventEntity
-import com.example.servmanager.data.local.entity.ServerLogEntity
 import kotlinx.coroutines.flow.Flow
 
 @Dao
