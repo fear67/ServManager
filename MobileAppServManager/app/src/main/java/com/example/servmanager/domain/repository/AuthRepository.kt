@@ -10,4 +10,6 @@ interface AuthRepository {
     suspend fun getCurrentUser(): DomainResult<Profile?>
     suspend fun updatePushSettings(enabled: Boolean): DomainResult<Unit>
     suspend fun logout(): DomainResult<Unit>
+    suspend fun register(email: String, password: String, login: String): DomainResult<String>
+    suspend fun generateQrSessionToken(): DomainResult<String>
 }
