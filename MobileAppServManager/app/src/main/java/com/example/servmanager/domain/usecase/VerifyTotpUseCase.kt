@@ -10,14 +10,9 @@ class VerifyTotpUseCase @Inject constructor(
 ) {
     suspend operator fun invoke(code: String): DomainResult<Unit> {
         val cleanCode = code.trim()
-
         if (cleanCode.length != 6 || !cleanCode.all { it.isDigit() }) {
             return DomainResult.Error(DomainError.ValidationError("Код должен состоять из 6 цифр"))
         }
-
-        return authRepository.verifyTotp(cleanCode).fold(
-            onSuccess = { DomainResult.Success(Unit) },
-            onFailure = { DomainResult.Error(DomainError.InvalidTotpCode) }
-        )
+        return authRepository.verifyTotp(cleanCode)
     }
 }

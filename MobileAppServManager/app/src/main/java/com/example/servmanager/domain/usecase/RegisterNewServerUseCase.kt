@@ -4,7 +4,8 @@ import com.example.servmanager.domain.models.DomainError
 import com.example.servmanager.domain.models.DomainResult
 import com.example.servmanager.domain.models.Server
 import com.example.servmanager.domain.repository.ServerRepository
-import jakarta.inject.Inject
+import javax.inject.Inject
+
 
 class RegisterNewServerUseCase@Inject constructor(
     private val serverRepository: ServerRepository

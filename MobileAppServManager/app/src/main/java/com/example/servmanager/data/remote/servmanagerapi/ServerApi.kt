@@ -6,6 +6,7 @@ import com.example.servmanager.data.remote.dto.GroupServerLinkDto
 import com.example.servmanager.data.remote.dto.ServerDto
 import com.example.servmanager.data.remote.dto.ServerGroupDto
 import com.example.servmanager.data.remote.dto.ServerParametersDto
+import retrofit2.Response
 import retrofit2.http.*
 
 interface ServerApi {
@@ -27,7 +28,7 @@ interface ServerApi {
     @DELETE("rest/v1/Server_list")
     suspend fun deleteServer(
         @Query("id") idFilter: String
-    )
+    ): Response<Unit>
 
     @GET("rest/v1/Parameters")
     suspend fun getServerParameters(
@@ -38,7 +39,7 @@ interface ServerApi {
     suspend fun updateServerParameters(
         @Query("id") idFilter: String,
         @Body parameters: ServerParametersDto
-    )
+    ): Response<Unit>
 
     @GET("rest/v1/Server_groups")
     suspend fun getGroups(): List<ServerGroupDto>
@@ -52,7 +53,7 @@ interface ServerApi {
     @POST("rest/v1/Group_server_list")
     suspend fun assignServerToGroup(
         @Body link: GroupServerLinkDto
-    )
+    ): Response<Unit>
 
     @GET("rest/v1/Group_server_list")
     suspend fun getGroupLinks(

@@ -3,7 +3,7 @@ package com.example.servmanager.data.remote.servmanagerapi
 import com.example.servmanager.data.remote.dto.AuthResponseDto
 import com.example.servmanager.data.remote.dto.LoginRequestDto
 import com.example.servmanager.data.remote.dto.ProfileDto
-import com.example.servmanager.domain.models.Profile
+import retrofit2.Response
 import retrofit2.http.*
 
 interface AuthApi {
@@ -23,5 +23,5 @@ interface AuthApi {
     suspend fun updatePushSettings(
         @Query("id") idFilter: String,
         @Body body: Map<String, Boolean>
-    )
+    ): Response<Unit>
 }

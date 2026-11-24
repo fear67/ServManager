@@ -4,7 +4,8 @@ import com.example.servmanager.domain.models.CommandQueue
 import com.example.servmanager.domain.models.DomainError
 import com.example.servmanager.domain.models.DomainResult
 import com.example.servmanager.domain.repository.CommandRepository
-import jakarta.inject.Inject
+import javax.inject.Inject
+
 
 class ExecuteTerminalCommandUseCase @Inject constructor(
     private val commandRepository: CommandRepository,

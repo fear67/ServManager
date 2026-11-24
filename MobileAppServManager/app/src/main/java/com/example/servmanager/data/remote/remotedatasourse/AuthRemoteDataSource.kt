@@ -1,9 +1,11 @@
 package com.example.servmanager.data.remote.remotedatasourse
 
+
 import com.example.servmanager.data.remote.dto.AuthResponseDto
 import com.example.servmanager.data.remote.dto.LoginRequestDto
 import com.example.servmanager.data.remote.dto.ProfileDto
 import com.example.servmanager.data.remote.servmanagerapi.AuthApi
+import retrofit2.HttpException
 import javax.inject.Inject
 
 class AuthRemoteDataSource @Inject constructor(
@@ -18,9 +20,10 @@ class AuthRemoteDataSource @Inject constructor(
     }
 
     suspend fun updatePushSettings(userId: String, enabled: Boolean) {
-        api.updatePushSettings(
+        val response = api.updatePushSettings(
             idFilter = "eq.$userId",
             body = mapOf("enable_push" to enabled)
         )
+        if (!response.isSuccessful) throw HttpException(response)
     }
 }

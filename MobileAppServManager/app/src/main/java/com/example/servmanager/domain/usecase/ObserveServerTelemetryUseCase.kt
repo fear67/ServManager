@@ -2,8 +2,9 @@ package com.example.servmanager.domain.usecase
 
 import com.example.servmanager.domain.models.ServerLog
 import com.example.servmanager.domain.repository.TelemetryRepository
-import jakarta.inject.Inject
+
 import kotlinx.coroutines.flow.Flow
+import javax.inject.Inject
 
 class ObserveServerTelemetryUseCase @Inject constructor(
     private val telemetryRepository: TelemetryRepository

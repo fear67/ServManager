@@ -1,5 +1,6 @@
 package com.example.servmanager.domain.repository
 
+import com.example.servmanager.domain.models.DomainResult
 import com.example.servmanager.domain.models.TelemetryPeriod
 import com.example.servmanager.domain.models.ServerEvent
 import com.example.servmanager.domain.models.ServerLog
@@ -10,6 +11,6 @@ interface TelemetryRepository {
     suspend fun getTelemetryHistory(
         serverId: String,
         period: TelemetryPeriod
-    ): Result<List<ServerLog>>
-    suspend fun getServerEvents(serverId: String): Result<List<ServerEvent>>
+    ): DomainResult<List<ServerLog>>
+    suspend fun getServerEvents(serverId: String): DomainResult<List<ServerEvent>>
 }

@@ -7,6 +7,7 @@ import com.example.servmanager.data.remote.dto.ServerDto
 import com.example.servmanager.data.remote.dto.ServerGroupDto
 import com.example.servmanager.data.remote.dto.ServerParametersDto
 import com.example.servmanager.data.remote.servmanagerapi.ServerApi
+import retrofit2.HttpException
 import javax.inject.Inject
 
 class ServerRemoteDataSource @Inject constructor(
@@ -33,11 +34,13 @@ class ServerRemoteDataSource @Inject constructor(
             os = os,
             osType = osType
         )
-        return api.registerServer(request).first()
+        return api.registerServer(request).firstOrNull()
+            ?: throw IllegalStateException("Сервер создан, но БД вернула пустой ответ")
     }
 
     suspend fun deleteServer(serverId: String) {
-        api.deleteServer(idFilter = "eq.$serverId")
+        val response = api.deleteServer(idFilter = "eq.$serverId")
+        if (!response.isSuccessful) throw HttpException(response)
     }
 
     //Параметры
@@ -57,11 +60,13 @@ class ServerRemoteDataSource @Inject constructor(
 
     suspend fun createGroup(name: String, userId: String): ServerGroupDto {
         val request = CreateGroupRequestDto(name = name, user = userId)
-        return api.createGroup(request).first()
+        return api.createGroup(request).firstOrNull()
+            ?: throw IllegalStateException("Группа создана, но БД вернула пустой ответ")
     }
 
     suspend fun assignServerToGroup(serverId: String, groupId: String) {
-        api.assignServerToGroup(GroupServerLinkDto(server = serverId, group = groupId))
+        val response = api.assignServerToGroup(GroupServerLinkDto(server = serverId, group = groupId))
+        if (!response.isSuccessful) throw HttpException(response)
     }
 
     suspend fun getGroupLinks(groupId: String): List<GroupServerLinkDto> {

@@ -8,16 +8,11 @@ import javax.inject.Inject
 
 class AuthenticateUserUseCase @Inject constructor(
     private val rep: AuthRepository
-){
-    suspend operator fun invoke(password: String, email: String): DomainResult<Profile>
-    {
-        if(password.isBlank() || email.isBlank())
-        {
+) {
+    suspend operator fun invoke(password: String, email: String): DomainResult<Profile> {
+        if (password.isBlank() || email.isBlank()) {
             return DomainResult.Error(DomainError.ValidationError("Заполните все поля"))
         }
-        return rep.login(email, password).fold(
-            onSuccess = { DomainResult.Success(it)},
-            onFailure = { DomainResult.Error(DomainError.InvalidCredentials)}
-        )
+        return rep.login(email, password)
     }
 }

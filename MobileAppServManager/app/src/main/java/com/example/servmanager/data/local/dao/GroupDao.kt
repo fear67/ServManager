@@ -4,6 +4,7 @@ import androidx.room3.Dao
 import androidx.room3.Insert
 import androidx.room3.OnConflictStrategy
 import androidx.room3.Query
+import androidx.room3.Upsert // FIX
 import com.example.servmanager.data.local.entities.GroupServerLinkEntity
 import com.example.servmanager.data.local.entities.ServerEntity
 import com.example.servmanager.data.local.entities.ServerGroupEntity
@@ -14,10 +15,10 @@ interface GroupDao {
     @Query("SELECT * FROM server_groups ORDER BY name ASC")
     suspend fun getGroups(): List<ServerGroupEntity>
 
-    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    @Upsert
     suspend fun insertGroups(groups: List<ServerGroupEntity>)
 
-    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    @Upsert
     suspend fun insertGroup(group: ServerGroupEntity)
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)

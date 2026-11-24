@@ -18,7 +18,8 @@ class CommandRemoteDataSource @Inject constructor(
             server = serverId,
             command = command
         )
-        return api.sendCommand(request).first()
+        return api.sendCommand(request).firstOrNull()
+            ?: throw IllegalStateException("Команда отправлена, но БД вернула пустой ответ")
     }
 
     suspend fun getCommandsQueue(serverId: String): List<CommandQueueDto> {
