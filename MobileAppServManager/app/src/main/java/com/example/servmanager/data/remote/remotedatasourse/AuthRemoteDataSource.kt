@@ -11,6 +11,17 @@ import javax.inject.Inject
 class AuthRemoteDataSource @Inject constructor(
     private val api: AuthApi
 ) {
+    suspend fun register(email: String, password: String): AuthResponseDto {
+        return api.register(request = LoginRequestDto(email = email, password = password))
+    }
+
+    suspend fun enrollTotpFactor(): String {
+        val response = api.enrollTotpFactor()
+        val totpData = response["totp"] as? Map<*, *>
+        return totpData?.get("uri")?.toString()
+            ?: throw IllegalStateException("Не удалось получить TOTP URI от сервера")
+    }
+
     suspend fun login(email: String, password: String): AuthResponseDto {
         return api.login(request = LoginRequestDto(email = email, password = password))
     }

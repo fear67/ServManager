@@ -6,12 +6,11 @@ import com.example.servmanager.domain.models.Server
 import com.example.servmanager.domain.repository.ServerRepository
 import javax.inject.Inject
 
-
-class RegisterNewServerUseCase@Inject constructor(
+class RegisterNewServerUseCase @Inject constructor(
     private val serverRepository: ServerRepository
 ) {
     private val ipv4Regex = Regex(
-        "^((25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\\.){3}(25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)$"
+        "^((25[0-5]|2[0-4][0-9]|?[0-9][0-9]?)\\.){3}(25[0-5]|2[0-4][0-9]|?[0-9][0-9]?)$"
     )
 
     suspend operator fun invoke(
@@ -35,16 +34,11 @@ class RegisterNewServerUseCase@Inject constructor(
             return DomainResult.Error(DomainError.ValidationError("Выберите тип ОС (Linux/Windows)"))
         }
 
-        return try {
-            val createdServer = serverRepository.registerServer(
-                name = cleanName,
-                ip = cleanIp,
-                os = cleanOs,
-                osType = cleanOsType
-            )
-            DomainResult.Success(createdServer)
-        } catch (e: Exception) {
-            DomainResult.Error(DomainError.UnknownError(e.message))
-        }
+        return serverRepository.registerServer(
+            name = cleanName,
+            ip = cleanIp,
+            os = cleanOs,
+            osType = cleanOsType
+        )
     }
 }

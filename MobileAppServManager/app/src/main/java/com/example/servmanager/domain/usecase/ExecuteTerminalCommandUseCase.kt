@@ -6,7 +6,6 @@ import com.example.servmanager.domain.models.DomainResult
 import com.example.servmanager.domain.repository.CommandRepository
 import javax.inject.Inject
 
-
 class ExecuteTerminalCommandUseCase @Inject constructor(
     private val commandRepository: CommandRepository,
     private val validator: TerminalCommandValidator
@@ -29,9 +28,6 @@ class ExecuteTerminalCommandUseCase @Inject constructor(
             return DomainResult.Error(DomainError.DangerousCommandDetected)
         }
 
-        return commandRepository.sendCommand(serverId = serverId, command = cleanCommand).fold(
-            onSuccess = { queuedCommand -> DomainResult.Success(queuedCommand) },
-            onFailure = { DomainResult.Error(DomainError.UnknownError(it.message)) }
-        )
+        return commandRepository.sendCommand(serverId = serverId, command = cleanCommand)
     }
 }

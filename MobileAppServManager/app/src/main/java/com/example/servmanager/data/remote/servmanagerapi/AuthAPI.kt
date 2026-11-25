@@ -8,11 +8,21 @@ import retrofit2.http.*
 
 interface AuthApi {
 
+    @POST("auth/v1/signup")
+    suspend fun register(
+        @Body request: LoginRequestDto
+    ): AuthResponseDto
+
     @POST("auth/v1/token")
     suspend fun login(
         @Query("grant_type") grantType: String = "password",
         @Body request: LoginRequestDto
     ): AuthResponseDto
+
+    @POST("auth/v1/factors")
+    suspend fun enrollTotpFactor(
+        @Body body: Map<String, String> = mapOf("factor_type" to "totp")
+    ): Map<String, Any>
 
     @GET("rest/v1/Profile")
     suspend fun getProfile(

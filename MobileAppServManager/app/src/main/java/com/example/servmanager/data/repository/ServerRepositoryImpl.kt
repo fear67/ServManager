@@ -1,4 +1,174 @@
 package com.example.servmanager.data.repository
 
-class ServerRepositoryImpl {
+import com.example.servmanager.data.local.SessionStorage
+import com.example.servmanager.data.local.entities.GroupServerLinkEntity
+import com.example.servmanager.data.local.localdatasourse.ServerLocalDataSource
+import com.example.servmanager.data.local.mappers.toDomain
+import com.example.servmanager.data.remote.mappers.toDto
+import com.example.servmanager.data.remote.mappers.toEntity
+import com.example.servmanager.data.remote.remotedatasourse.ServerRemoteDataSource
+import com.example.servmanager.domain.models.DomainError
+import com.example.servmanager.domain.models.DomainResult
+import com.example.servmanager.domain.models.Server
+import com.example.servmanager.domain.models.ServerGroup
+import com.example.servmanager.domain.models.ServerParameters
+import com.example.servmanager.domain.repository.ServerRepository
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.onStart
+import retrofit2.HttpException
+import java.io.IOException
+import javax.inject.Inject
+
+class ServerRepositoryImpl @Inject constructor(
+    private val remoteDataSource: ServerRemoteDataSource,
+    private val localDataSource: ServerLocalDataSource,
+    private val sessionStorage: SessionStorage
+) : ServerRepository {
+
+    override fun observeServers(): Flow<List<Server>> {
+        return localDataSource.observeServers()
+            .map { entities -> entities.map { it.toDomain() } }
+            .onStart {
+                runCatching {
+                    val remote = remoteDataSource.getServers()
+                    localDataSource.saveServers(remote.map { it.toEntity() })
+                }
+            }
+    }
+
+    override suspend fun getServerById(serverId: String): DomainResult<Server> {
+        return try {
+            val remote = runCatching { remoteDataSource.getServerById(serverId) }.getOrNull()
+            if (remote != null) {
+                val entity = remote.toEntity()
+                localDataSource.saveServer(entity)
+                return DomainResult.Success(entity.toDomain())
+            }
+            val local = localDataSource.getServerById(serverId)?.toDomain()
+            if (local != null) {
+                DomainResult.Success(local)
+            } else {
+                DomainResult.Error(DomainError.ServerNotFound)
+            }
+        } catch (e: Exception) {
+            DomainResult.Error(DomainError.UnknownError(e.message))
+        }
+    }
+
+    override suspend fun registerServer(
+        name: String,
+        ip: String,
+        os: String,
+        osType: String
+    ): DomainResult<Server> {
+        return try {
+            val ownerId = sessionStorage.getUserId()
+                ?: return DomainResult.Error(DomainError.Unauthorized)
+            val createdDto = remoteDataSource.registerServer(name, ownerId, ip, os, osType)
+            val entity = createdDto.toEntity()
+            localDataSource.saveServer(entity)
+            DomainResult.Success(entity.toDomain())
+        } catch (_: IOException) {
+            DomainResult.Error(DomainError.NetworkUnavailable)
+        } catch (e: HttpException) {
+            DomainResult.Error(DomainError.UnknownError(e.message()))
+        } catch (e: Exception) {
+            DomainResult.Error(DomainError.UnknownError(e.message))
+        }
+    }
+
+    override suspend fun deleteServer(serverId: String): DomainResult<Unit> {
+        return try {
+            remoteDataSource.deleteServer(serverId)
+            localDataSource.deleteServer(serverId)
+            DomainResult.Success(Unit)
+        } catch (_: IOException) {
+            DomainResult.Error(DomainError.NetworkUnavailable)
+        } catch (e: Exception) {
+            DomainResult.Error(DomainError.UnknownError(e.message))
+        }
+    }
+
+    override suspend fun getServerParameters(serverId: String): DomainResult<ServerParameters> {
+        return try {
+            val remote = runCatching { remoteDataSource.getServerParameters(serverId) }.getOrNull()
+            if (remote != null) {
+                val entity = remote.toEntity()
+                localDataSource.saveServerParameters(entity)
+                return DomainResult.Success(entity.toDomain())
+            }
+            val local = localDataSource.getServerParameters(serverId)?.toDomain()
+                ?: ServerParameters(id = serverId)
+            DomainResult.Success(local)
+        } catch (e: Exception) {
+            DomainResult.Error(DomainError.UnknownError(e.message))
+        }
+    }
+
+    override suspend fun updateServerParameters(parameters: ServerParameters): DomainResult<Unit> {
+        return try {
+            val dto = parameters.toDto()
+            remoteDataSource.updateServerParameters(dto)
+            localDataSource.saveServerParameters(dto.toEntity())
+            DomainResult.Success(Unit)
+        } catch (_: IOException) {
+            DomainResult.Error(DomainError.NetworkUnavailable)
+        } catch (e: Exception) {
+            DomainResult.Error(DomainError.UnknownError(e.message))
+        }
+    }
+
+    override suspend fun getGroups(): DomainResult<List<ServerGroup>> {
+        return try {
+            runCatching {
+                val remote = remoteDataSource.getGroups()
+                localDataSource.saveGroups(remote.map { it.toEntity() })
+            }
+            DomainResult.Success(localDataSource.getGroups().map { it.toDomain() })
+        } catch (e: Exception) {
+            DomainResult.Error(DomainError.UnknownError(e.message))
+        }
+    }
+
+    override suspend fun getServersByGroup(groupId: String): DomainResult<List<Server>> {
+        return try {
+            runCatching {
+                val links = remoteDataSource.getGroupLinks(groupId)
+                localDataSource.saveGroupLinks(links.map { it.toEntity() })
+            }
+            DomainResult.Success(localDataSource.getServersByGroup(groupId).map { it.toDomain() })
+        } catch (e: Exception) {
+            DomainResult.Error(DomainError.UnknownError(e.message))
+        }
+    }
+
+    override suspend fun createGroup(name: String): DomainResult<ServerGroup> {
+        return try {
+            val userId = sessionStorage.getUserId()
+                ?: return DomainResult.Error(DomainError.Unauthorized)
+            val createdDto = remoteDataSource.createGroup(name, userId)
+            val entity = createdDto.toEntity()
+            localDataSource.saveGroup(entity)
+            DomainResult.Success(entity.toDomain())
+        } catch (_: IOException) {
+            DomainResult.Error(DomainError.NetworkUnavailable)
+        } catch (e: Exception) {
+            DomainResult.Error(DomainError.UnknownError(e.message))
+        }
+    }
+
+    override suspend fun assignServerToGroup(serverId: String, groupId: String): DomainResult<Unit> {
+        return try {
+            remoteDataSource.assignServerToGroup(serverId, groupId)
+            localDataSource.assignServerToGroup(
+                GroupServerLinkEntity(server = serverId, group = groupId)
+            )
+            DomainResult.Success(Unit)
+        } catch (_: IOException) {
+            DomainResult.Error(DomainError.NetworkUnavailable)
+        } catch (e: Exception) {
+            DomainResult.Error(DomainError.UnknownError(e.message))
+        }
+    }
 }
