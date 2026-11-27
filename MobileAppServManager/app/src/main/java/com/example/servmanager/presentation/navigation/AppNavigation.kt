@@ -7,6 +7,9 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.navArgument
 import com.example.servmanager.presentation.views.LoginRoute
+import com.example.servmanager.presentation.views.ServerListRoute
+import com.example.servmanager.presentation.views.TerminalRoute
+import com.example.servmanager.presentation.views.TwoFactorRoute
 
 @Composable
 fun AppNavigation(
@@ -26,11 +29,42 @@ fun AppNavigation(
         }
 
         composable(Screen.TwoFactor.route) {
-            // TwoFactorRoute(onSuccess = { navController.navigate(Screen.Servers.route) { popUpTo(Screen.Login.route) { inclusive = true } } })
+            TwoFactorRoute(
+                onNavigateToServers = {
+                    navController.navigate(Screen.Servers.route)
+                },
+                onNavigateBackToLogin =  {
+                    navController.navigate(Screen.Login.route)
+                }
+            )
         }
 
         composable(Screen.Servers.route) {
-            // ServerListRoute(...)
+            ServerListRoute(
+                onNavigateToServerOverview = { serverId ->
+                    navController.navigate(Screen.ServerOverview.createRoute(serverId))
+                },
+                onNavigateToAddServer = {
+                    navController.navigate(Screen.AddServer.route)
+                }
+            )
+        }
+
+        composable(
+            route = Screen.Terminal.route,
+            arguments = listOf(navArgument("serverId") { type = NavType.StringType })
+        ) {
+            TerminalRoute(
+                onNavigateBack = { navController.navigateUp() },
+                onNavigateToOverview = { serverId ->
+                    navController.navigate(Screen.ServerOverview.createRoute(serverId)) {
+                        popUpTo(Screen.ServerOverview.route) { inclusive = true }
+                    }
+                },
+                onNavigateToServerSettings = { serverId ->
+                    navController.navigate(Screen.ServerSettings.createRoute(serverId))
+                }
+            )
         }
 
         composable(Screen.Alerts.route) {
