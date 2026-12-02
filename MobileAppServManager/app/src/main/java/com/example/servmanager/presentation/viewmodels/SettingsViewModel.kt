@@ -1,0 +1,142 @@
+package com.example.servmanager.presentation.viewmodels
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.example.servmanager.domain.models.DomainError
+import com.example.servmanager.domain.models.DomainResult
+import com.example.servmanager.domain.models.Profile
+import com.example.servmanager.domain.repository.AuthRepository
+import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asSharedFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+import javax.inject.Inject
+
+data class SettingsUiState(
+    val profile: Profile? = null,
+    val pushEnabled: Boolean = false,
+    val qrToken: String? = null,
+    val qrSecondsLeft: Int = 0,
+    val isLoading: Boolean = true,
+    val isUpdatingPush: Boolean = false,
+    val errorMessage: String? = null
+)
+
+sealed interface SettingsIntent {
+    data class PushToggled(val enabled: Boolean) : SettingsIntent
+    data object GenerateQrClicked : SettingsIntent
+    data object DismissQrDialog : SettingsIntent
+    data object LogoutClicked : SettingsIntent
+}
+
+sealed interface SettingsEffect {
+    data object NavigateToLogin : SettingsEffect
+}
+
+@HiltViewModel
+class SettingsViewModel @Inject constructor(
+    private val authRepository: AuthRepository
+) : ViewModel() {
+
+    private val _state = MutableStateFlow(SettingsUiState())
+    val state = _state.asStateFlow()
+
+    private val _effect = MutableSharedFlow<SettingsEffect>()
+    val effect = _effect.asSharedFlow()
+
+    private var qrTimerJob: Job? = null
+
+    init {
+        loadProfile()
+    }
+
+    private fun loadProfile() {
+        viewModelScope.launch {
+            when (val res = authRepository.getCurrentUser()) {
+                is DomainResult.Success -> {
+                    val user = res.data
+                    _state.update {
+                        it.copy(
+                            profile = user,
+                            pushEnabled = user?.enable_push ?: false,
+                            isLoading = false
+                        )
+                    }
+                }
+                is DomainResult.Error -> {
+                    _state.update { it.copy(isLoading = false) }
+                }
+            }
+        }
+    }
+
+    fun onIntent(intent: SettingsIntent) {
+        when (intent) {
+            is SettingsIntent.PushToggled -> togglePush(intent.enabled)
+            SettingsIntent.GenerateQrClicked -> generateQrToken()
+            SettingsIntent.DismissQrDialog -> {
+                qrTimerJob?.cancel()
+                _state.update { it.copy(qrToken = null, qrSecondsLeft = 0) }
+            }
+            SettingsIntent.LogoutClicked -> logout()
+        }
+    }
+
+    private fun togglePush(enabled: Boolean) {
+        if (_state.value.isUpdatingPush) return
+        val previous = _state.value.pushEnabled
+
+        viewModelScope.launch {
+            _state.update { it.copy(pushEnabled = enabled, isUpdatingPush = true, errorMessage = null) }
+            when (val res = authRepository.updatePushSettings(enabled)) {
+                is DomainResult.Success -> {
+                    _state.update { it.copy(isUpdatingPush = false) }
+                }
+                is DomainResult.Error -> {
+                    val msg = if (res.error is DomainError.NetworkUnavailable) {
+                        "Нет подключения к сети"
+                    } else {
+                        "Не удалось обновить настройки уведомлений"
+                    }
+                    _state.update {
+                        it.copy(pushEnabled = previous, isUpdatingPush = false, errorMessage = msg)
+                    }
+                }
+            }
+        }
+    }
+
+    private fun generateQrToken() {
+        viewModelScope.launch {
+            when (val res = authRepository.generateQrSessionToken()) {
+                is DomainResult.Success -> {
+                    qrTimerJob?.cancel()
+                    _state.update { it.copy(qrToken = res.data, qrSecondsLeft = 30, errorMessage = null) }
+                    qrTimerJob = viewModelScope.launch {
+                        for (sec in 29 downTo 0) {
+                            delay(1000L)
+                            _state.update { it.copy(qrSecondsLeft = sec) }
+                        }
+                        _state.update { it.copy(qrToken = null, qrSecondsLeft = 0) }
+                    }
+                }
+                is DomainResult.Error -> {
+                    _state.update { it.copy(errorMessage = "Не удалось сгенерировать токен сессии") }
+                }
+            }
+        }
+    }
+
+    private fun logout() {
+        viewModelScope.launch {
+            qrTimerJob?.cancel()
+            authRepository.logout()
+            _effect.emit(SettingsEffect.NavigateToLogin)
+        }
+    }
+}

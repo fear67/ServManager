@@ -9,11 +9,13 @@ import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.navArgument
+import com.example.servmanager.presentation.views.AlertsRoute
 import com.example.servmanager.presentation.views.BiometricUnlockScreen
 import com.example.servmanager.presentation.views.LoginRoute
 import com.example.servmanager.presentation.views.ServerListRoute
 import com.example.servmanager.presentation.views.ServerOverviewRoute
 import com.example.servmanager.presentation.views.ServerSettingsRoute
+import com.example.servmanager.presentation.views.SettingsRoute
 import com.example.servmanager.presentation.views.TerminalRoute
 import com.example.servmanager.presentation.views.TwoFactorRoute
 
@@ -95,11 +97,21 @@ fun AppNavigation(
         }
 
         composable(Screen.Alerts.route) {
-            // AlertsRoute(...)
+            AlertsRoute(
+                onNavigateToServerOverview = { serverId ->
+                    navController.navigate(Screen.ServerOverview.createRoute(serverId))
+                }
+            )
         }
 
         composable(Screen.Settings.route) {
-            // ProfileSettingsRoute(...)
+            SettingsRoute(
+                onNavigateToLogin = {
+                    navController.navigate(Screen.Login.route) {
+                        popUpTo(0) { inclusive = true }
+                    }
+                }
+            )
         }
 
         composable(Screen.AddServer.route) {
