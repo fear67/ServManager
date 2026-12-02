@@ -84,4 +84,6 @@ dependencies {
     implementation(libs.coil.compose)
 
     implementation("androidx.navigation:navigation-compose:2.8.9")
+
+    implementation("androidx.biometric:biometric:1.1.0")
 }

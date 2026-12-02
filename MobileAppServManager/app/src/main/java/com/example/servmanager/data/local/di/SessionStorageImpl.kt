@@ -18,7 +18,19 @@ class SessionStorageImpl @Inject constructor(
             .putString(KEY_ACCESS_TOKEN, accessToken)
             .putString(KEY_REFRESH_TOKEN, refreshToken)
             .putString(KEY_USER_ID, userId)
+            .putBoolean(KEY_2FA_VERIFIED, false)
             .apply()
+    }
+
+    override fun setTwoFactorVerified(verified: Boolean) {
+        prefs.edit().putBoolean(KEY_2FA_VERIFIED, verified).apply()
+    }
+
+    override fun isSessionComplete(): Boolean {
+        val token = getAccessToken()
+        val userId = getUserId()
+        val twoFa = prefs.getBoolean(KEY_2FA_VERIFIED, false)
+        return !token.isNullOrBlank() && !userId.isNullOrBlank() && twoFa
     }
 
     override fun getAccessToken(): String? = prefs.getString(KEY_ACCESS_TOKEN, null)
@@ -33,5 +45,6 @@ class SessionStorageImpl @Inject constructor(
         const val KEY_ACCESS_TOKEN = "access_token"
         const val KEY_REFRESH_TOKEN = "refresh_token"
         const val KEY_USER_ID = "user_id"
+        const val KEY_2FA_VERIFIED = "two_factor_verified"
     }
 }

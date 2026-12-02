@@ -1,0 +1,167 @@
+package com.example.servmanager.presentation.viewmodels
+
+import androidx.lifecycle.SavedStateHandle
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.example.servmanager.domain.models.DomainError
+import com.example.servmanager.domain.models.DomainResult
+import com.example.servmanager.domain.models.Server
+import com.example.servmanager.domain.models.ServerParameters
+import com.example.servmanager.domain.repository.ServerRepository
+import com.example.servmanager.domain.usecase.ConfigureAlertThresholdsUseCase
+import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asSharedFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+import javax.inject.Inject
+
+data class ServerSettingsUiState(
+    val serverId: String = "",
+    val server: Server? = null,
+    val baseParameters: ServerParameters? = null,
+    val cpuThreshold: String = "90",
+    val ramThreshold: String = "90",
+    val heartbeatTimeout: String = "60",
+    val maintenanceMode: Boolean = false,
+    val isLoading: Boolean = true,
+    val isSaving: Boolean = false,
+    val errorMessage: String? = null,
+    val isSavedSuccess: Boolean = false
+)
+
+sealed interface ServerSettingsIntent {
+    data class CpuChanged(val value: String) : ServerSettingsIntent
+    data class RamChanged(val value: String) : ServerSettingsIntent
+    data class HeartbeatChanged(val value: String) : ServerSettingsIntent
+    data class MaintenanceToggled(val enabled: Boolean) : ServerSettingsIntent
+    data object SaveClicked : ServerSettingsIntent
+    data object BackClicked : ServerSettingsIntent
+    data object OverviewTabClicked : ServerSettingsIntent
+    data object TerminalTabClicked : ServerSettingsIntent
+}
+
+sealed interface ServerSettingsEffect {
+    data object NavigateBack : ServerSettingsEffect
+    data class NavigateToOverview(val serverId: String) : ServerSettingsEffect
+    data class NavigateToTerminal(val serverId: String) : ServerSettingsEffect
+}
+
+@HiltViewModel
+class ServerSettingsViewModel @Inject constructor(
+    savedStateHandle: SavedStateHandle,
+    private val serverRepository: ServerRepository,
+    private val configureAlertThresholdsUseCase: ConfigureAlertThresholdsUseCase
+) : ViewModel() {
+
+    private val serverId: String = checkNotNull(savedStateHandle["serverId"])
+
+    private val _state = MutableStateFlow(ServerSettingsUiState(serverId = serverId))
+    val state = _state.asStateFlow()
+
+    private val _effect = MutableSharedFlow<ServerSettingsEffect>()
+    val effect = _effect.asSharedFlow()
+
+    init {
+        loadData()
+    }
+
+    private fun loadData() {
+        viewModelScope.launch {
+            val serverRes = serverRepository.getServerById(serverId)
+            val paramsRes = serverRepository.getServerParameters(serverId)
+
+            val server = (serverRes as? DomainResult.Success)?.data
+            val params = (paramsRes as? DomainResult.Success)?.data
+
+            _state.update {
+                it.copy(
+                    server = server,
+                    baseParameters = params,
+                    cpuThreshold = (params?.CPU_threshold ?: 90).toString(),
+                    ramThreshold = (params?.RAM_threshold ?: 90).toString(),
+                    heartbeatTimeout = (params?.heartbeat_timeout ?: 60).toString(),
+                    maintenanceMode = params?.maintenance_mode ?: false,
+                    isLoading = false
+                )
+            }
+        }
+    }
+
+    fun onIntent(intent: ServerSettingsIntent) {
+        when (intent) {
+            is ServerSettingsIntent.CpuChanged -> {
+                val digits = intent.value.filter { it.isDigit() }.take(3)
+                _state.update { it.copy(cpuThreshold = digits, errorMessage = null, isSavedSuccess = false) }
+            }
+            is ServerSettingsIntent.RamChanged -> {
+                val digits = intent.value.filter { it.isDigit() }.take(3)
+                _state.update { it.copy(ramThreshold = digits, errorMessage = null, isSavedSuccess = false) }
+            }
+            is ServerSettingsIntent.HeartbeatChanged -> {
+                val digits = intent.value.filter { it.isDigit() }.take(4)
+                _state.update { it.copy(heartbeatTimeout = digits, errorMessage = null, isSavedSuccess = false) }
+            }
+            is ServerSettingsIntent.MaintenanceToggled -> {
+                _state.update { it.copy(maintenanceMode = intent.enabled, errorMessage = null, isSavedSuccess = false) }
+            }
+            ServerSettingsIntent.SaveClicked -> saveSettings()
+            ServerSettingsIntent.BackClicked -> {
+                viewModelScope.launch { _effect.emit(ServerSettingsEffect.NavigateBack) }
+            }
+            ServerSettingsIntent.OverviewTabClicked -> {
+                viewModelScope.launch { _effect.emit(ServerSettingsEffect.NavigateToOverview(serverId)) }
+            }
+            ServerSettingsIntent.TerminalTabClicked -> {
+                viewModelScope.launch { _effect.emit(ServerSettingsEffect.NavigateToTerminal(serverId)) }
+            }
+        }
+    }
+
+    private fun saveSettings() {
+        val current = _state.value
+        if (current.isSaving) return
+
+        val cpu = current.cpuThreshold.toIntOrNull()
+        val ram = current.ramThreshold.toIntOrNull()
+        val heartbeat = current.heartbeatTimeout.toIntOrNull()
+
+        if (cpu == null || ram == null || heartbeat == null) {
+            _state.update { it.copy(errorMessage = "Заполните все числовые поля") }
+            return
+        }
+
+        viewModelScope.launch {
+            _state.update { it.copy(isSaving = true, errorMessage = null, isSavedSuccess = false) }
+
+            val updatedParams = (current.baseParameters ?: ServerParameters(id = serverId)).copy(
+                CPU_threshold = cpu,
+                RAM_threshold = ram,
+                heartbeat_timeout = heartbeat,
+                maintenance_mode = current.maintenanceMode
+            )
+
+            when (val result = configureAlertThresholdsUseCase(updatedParams)) {
+                is DomainResult.Success -> {
+                    _state.update {
+                        it.copy(
+                            isSaving = false,
+                            baseParameters = updatedParams,
+                            isSavedSuccess = true
+                        )
+                    }
+                }
+                is DomainResult.Error -> {
+                    val message = when (val err = result.error) {
+                        is DomainError.ValidationError -> err.message
+                        DomainError.NetworkUnavailable -> "Нет подключения к сети"
+                        else -> "Не удалось сохранить настройки"
+                    }
+                    _state.update { it.copy(isSaving = false, errorMessage = message) }
+                }
+            }
+        }
+    }
+}

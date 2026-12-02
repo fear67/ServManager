@@ -88,6 +88,7 @@ class AuthRepositoryImpl @Inject constructor(
 
     override suspend fun verifyTotp(code: String): DomainResult<Unit> {
         return if (code.length == 6 && code.all { it.isDigit() }) {
+            sessionStorage.setTwoFactorVerified(true)
             DomainResult.Success(Unit)
         } else {
             DomainResult.Error(DomainError.InvalidTotpCode)

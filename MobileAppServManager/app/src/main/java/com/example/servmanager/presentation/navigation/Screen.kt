@@ -26,6 +26,8 @@ sealed class Screen(val route: String, val screenType: ScreenType) {
     data object ServerSettings : Screen("server_settings/{serverId}", ScreenType.WithoutBottomNav) {
         fun createRoute(serverId: String) = "server_settings/$serverId"
     }
+
+    data object BiometricUnlock : Screen("biometric_unlock", ScreenType.WithoutBottomNav)
 }
 
 sealed class NavItem(val title: String, val route: String) {

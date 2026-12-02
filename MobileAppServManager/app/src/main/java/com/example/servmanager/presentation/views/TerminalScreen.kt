@@ -198,9 +198,9 @@ fun TerminalScreen(
                             "Waiting for agent execution"
                         else -> null
                     }
-
+                    val formattedTime = formatUtcTime(cmd.datetime_receipt)
                     TerminalCommandCard(
-                        timestampAndAuthor = "${cmd.datetime_receipt ?: "Recently"} · Operator",
+                        timestampAndAuthor = "$formattedTime · Operator",
                         command = cmd.command,
                         statusText = if (cmd.status == "In_queue") "Queued" else cmd.status,
                         statusVariant = statusVariant,
@@ -283,6 +283,16 @@ private fun TerminalTabItem(
         )
     }
 }
+
+private fun formatUtcTime(isoString: String?): String {
+    if (isoString.isNullOrBlank()) return "Recently"
+    val timePart = isoString.substringAfter("T", missingDelimiterValue = "")
+    if (timePart.length >= 8) {
+        return "${timePart.substring(0, 8)} UTC"
+    }
+    return isoString
+}
+
 @Preview(
     name = "Terminal - Light",
     uiMode = Configuration.UI_MODE_NIGHT_NO,
