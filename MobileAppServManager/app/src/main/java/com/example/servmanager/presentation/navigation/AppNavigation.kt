@@ -13,6 +13,7 @@ import com.example.servmanager.presentation.views.AddServerRoute
 import com.example.servmanager.presentation.views.AlertsRoute
 import com.example.servmanager.presentation.views.BiometricUnlockScreen
 import com.example.servmanager.presentation.views.LoginRoute
+import com.example.servmanager.presentation.views.RegisterRoute
 import com.example.servmanager.presentation.views.ServerListRoute
 import com.example.servmanager.presentation.views.ServerOverviewRoute
 import com.example.servmanager.presentation.views.ServerSettingsRoute
@@ -33,14 +34,28 @@ fun AppNavigation(
         popEnterTransition = { fadeIn(animationSpec = tween(400)) },
         popExitTransition = { fadeOut(animationSpec = tween(400)) }
     ) {
+
         composable(Screen.Login.route) {
             LoginRoute(
                 onNavigateToTwoFactor = {
                     navController.navigate(Screen.TwoFactor.route)
+                },
+                onNavigateToRegister = {
+                    navController.navigate(Screen.Register.route)
                 }
             )
         }
 
+        composable(Screen.Register.route) {
+            RegisterRoute(
+                onNavigateToTwoFactor = {
+                    navController.navigate(Screen.TwoFactor.route)
+                },
+                onNavigateBackToLogin = {
+                    navController.popBackStack()
+                }
+            )
+        }
         composable(Screen.TwoFactor.route) {
             TwoFactorRoute(
                 onNavigateToServers = {

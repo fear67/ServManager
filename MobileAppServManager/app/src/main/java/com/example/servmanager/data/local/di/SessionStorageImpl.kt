@@ -13,7 +13,7 @@ class SessionStorageImpl @Inject constructor(
 
     private val prefs = context.getSharedPreferences("servmanager_session", Context.MODE_PRIVATE)
 
-    override fun saveSession(accessToken: String, refreshToken: String, userId: String) {
+    override fun saveSession(accessToken: String?, refreshToken: String?, userId: String?) {
         prefs.edit()
             .putString(KEY_ACCESS_TOKEN, accessToken)
             .putString(KEY_REFRESH_TOKEN, refreshToken)

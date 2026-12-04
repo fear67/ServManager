@@ -28,6 +28,8 @@ sealed class Screen(val route: String, val screenType: ScreenType) {
     }
 
     data object BiometricUnlock : Screen("biometric_unlock", ScreenType.WithoutBottomNav)
+
+    data object Register : Screen("register", ScreenType.WithoutBottomNav)
 }
 
 sealed class NavItem(val title: String, val route: String) {

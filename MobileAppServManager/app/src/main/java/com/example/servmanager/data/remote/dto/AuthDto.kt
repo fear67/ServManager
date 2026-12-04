@@ -10,12 +10,20 @@ data class LoginRequestDto(
 )
 
 @Serializable
+data class RegisterRequestDto(
+    val email: String,
+    val password: String,
+    val data: Map<String, String> = emptyMap()
+)
+
+@Serializable
 data class AuthResponseDto(
-    @SerialName("access_token")
-    val accessToken: String,
-    @SerialName("refresh_token")
-    val refreshToken: String,
-    val user: AuthUserDto
+    @SerialName("access_token") val accessToken: String? = null,
+    @SerialName("refresh_token") val refreshToken: String? = null,
+    val user: AuthUserDto? = null,
+    // Поля верхнего уровня, которые возвращает Supabase при включенном Confirm Email:
+    val id: String? = null,
+    val email: String? = null
 )
 
 @Serializable
@@ -23,7 +31,6 @@ data class AuthUserDto(
     val id: String,
     val email: String? = null
 )
-
 @Serializable
 data class ProfileDto(
     val id: String,

@@ -3,6 +3,7 @@ package com.example.servmanager.data.remote.servmanagerapi
 import com.example.servmanager.data.remote.dto.AuthResponseDto
 import com.example.servmanager.data.remote.dto.LoginRequestDto
 import com.example.servmanager.data.remote.dto.ProfileDto
+import com.example.servmanager.data.remote.dto.RegisterRequestDto
 import retrofit2.Response
 import retrofit2.http.*
 
@@ -10,8 +11,9 @@ interface AuthApi {
 
     @POST("auth/v1/signup")
     suspend fun register(
-        @Body request: LoginRequestDto
+        @Body request: RegisterRequestDto
     ): AuthResponseDto
+
 
     @POST("auth/v1/token")
     suspend fun login(
@@ -33,5 +35,10 @@ interface AuthApi {
     suspend fun updatePushSettings(
         @Query("id") idFilter: String,
         @Body body: Map<String, Boolean>
+    ): Response<Unit>
+
+    @POST("rest/v1/Profile")
+    suspend fun createProfile(
+        @Body body: ProfileDto
     ): Response<Unit>
 }

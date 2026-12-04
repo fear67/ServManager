@@ -28,11 +28,13 @@ sealed interface LoginIntent {
     data object TogglePasswordVisibility : LoginIntent
     data object SubmitLogin : LoginIntent
     data object ForgotPasswordClicked : LoginIntent
+    data object RegisterClicked : LoginIntent
 }
 
 sealed interface LoginEffect {
     data object NavigateToTwoFactor : LoginEffect
     data object NavigateToForgotPassword : LoginEffect
+    data object NavigateToRegister : LoginEffect
 }
 
 @HiltViewModel
@@ -61,6 +63,7 @@ class LoginViewModel @Inject constructor(
             LoginIntent.ForgotPasswordClicked -> {
                 viewModelScope.launch { _effect.emit(LoginEffect.NavigateToForgotPassword) }
             }
+            LoginIntent.RegisterClicked -> viewModelScope.launch { _effect.emit(LoginEffect.NavigateToRegister) }
         }
     }
 

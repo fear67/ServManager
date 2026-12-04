@@ -44,7 +44,8 @@ import com.example.servmanager.ui.theme.components.ServInputBox
 fun LoginRoute(
     onNavigateToTwoFactor: () -> Unit,
     onNavigateToForgotPassword: () -> Unit = {},
-    viewModel: LoginViewModel = hiltViewModel()
+    viewModel: LoginViewModel = hiltViewModel(),
+    onNavigateToRegister: () -> Unit = {}
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
 
@@ -53,6 +54,7 @@ fun LoginRoute(
             when (effect) {
                 LoginEffect.NavigateToTwoFactor -> onNavigateToTwoFactor()
                 LoginEffect.NavigateToForgotPassword -> onNavigateToForgotPassword()
+                LoginEffect.NavigateToRegister -> onNavigateToRegister()
             }
         }
     }
@@ -220,6 +222,29 @@ fun LoginScreen(
                         .clip(RoundedCornerShape(6.dp))
                         .clickable { onIntent(LoginIntent.ForgotPasswordClicked) }
                         .padding(vertical = 4.dp, horizontal = 4.dp)
+                )
+            }
+
+            Spacer(modifier = Modifier.height(20.dp))
+
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.Center,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    text = "Don't have an account? ",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                Text(
+                    text = "Create account",
+                    style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.Bold),
+                    color = ServManagerTheme.colors.textBrand,
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(6.dp))
+                        .clickable { onIntent(LoginIntent.RegisterClicked) }
+                        .padding(4.dp)
                 )
             }
         }

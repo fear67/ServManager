@@ -26,21 +26,24 @@ class AuthRepositoryImpl @Inject constructor(
         login: String
     ): DomainResult<String> {
         return try {
-            val authResponse = remoteDataSource.register(email, password)
-            val userId = authResponse.user.id
+            val authResponse = remoteDataSource.register(email, password, login)
 
-            sessionStorage.saveSession(
-                accessToken = authResponse.accessToken,
-                refreshToken = authResponse.refreshToken,
-                userId = userId
-            )
-
-            localDataSource.saveProfile(
-                ProfileEntity(id = userId, enablePush = false, login = login)
-            )
-
-            val totpUri = remoteDataSource.enrollTotpFactor()
-            DomainResult.Success(totpUri)
+            if (!authResponse.accessToken.isNullOrBlank() && authResponse.user != null) {
+                val userId = authResponse.user.id
+                sessionStorage.saveSession(
+                    accessToken = authResponse.accessToken,
+                    refreshToken = authResponse.refreshToken.orEmpty(),
+                    userId = userId
+                )
+                localDataSource.saveProfile(
+                    ProfileEntity(id = userId, enablePush = false, login = login)
+                )
+                val totpUri = runCatching { remoteDataSource.enrollTotpFactor() }.getOrDefault("")
+                DomainResult.Success(totpUri)
+            } else {
+                // Пользователь создан, письмо с подтверждением отправлено на email
+                DomainResult.Success("CONFIRM_EMAIL_SENT")
+            }
         } catch (_: IOException) {
             DomainResult.Error(DomainError.NetworkUnavailable)
         } catch (e: HttpException) {
@@ -65,7 +68,7 @@ class AuthRepositoryImpl @Inject constructor(
     override suspend fun login(email: String, password: String): DomainResult<Profile> {
         return try {
             val response = remoteDataSource.login(email, password)
-            val userId = response.user.id
+            val userId = response.user?.id
             sessionStorage.saveSession(response.accessToken, response.refreshToken, userId)
 
             val profileDto = remoteDataSource.getProfile(userId)
@@ -155,4 +158,6 @@ class AuthRepositoryImpl @Inject constructor(
             DomainResult.Error(DomainError.UnknownError(e.message))
         }
     }
+
+
 }
