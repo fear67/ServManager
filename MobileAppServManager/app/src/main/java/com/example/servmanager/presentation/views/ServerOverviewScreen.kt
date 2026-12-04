@@ -21,6 +21,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -30,6 +31,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.servmanager.domain.models.Server
 import com.example.servmanager.domain.models.ServerEvent
 import com.example.servmanager.domain.models.ServerLog
+import com.example.servmanager.presentation.utils.BiometricHelper
 import com.example.servmanager.presentation.viewmodels.ServerOverviewEffect
 import com.example.servmanager.presentation.viewmodels.ServerOverviewIntent
 import com.example.servmanager.presentation.viewmodels.ServerOverviewUiState
@@ -71,6 +73,8 @@ fun ServerOverviewScreen(
     val server = state.server
     val log = state.latestLog
 
+    val context = LocalContext.current
+
     if (state.pendingPowerAction != null) {
         ServBiometricDialog(
             title = "Confirm ${state.pendingPowerAction.title}",
@@ -82,7 +86,19 @@ fun ServerOverviewScreen(
                     tint = MaterialTheme.colorScheme.primary
                 )
             },
-            onAllowClick = { onIntent(ServerOverviewIntent.ConfirmBiometricAction) },
+            onAllowClick = {
+                if (BiometricHelper.canAuthenticate(context)) {
+                    BiometricHelper.showPrompt(
+                        context = context,
+                        title = state.pendingPowerAction.title,
+                        subtitle = "Подтвердите выполнение команды отпечатком пальца",
+                        onSuccess = { onIntent(ServerOverviewIntent.ConfirmBiometricAction) },
+                        onError = { onIntent(ServerOverviewIntent.DismissBiometricDialog) }
+                    )
+                } else {
+                    onIntent(ServerOverviewIntent.ConfirmBiometricAction)
+                }
+            },
             onDenyClick = { onIntent(ServerOverviewIntent.DismissBiometricDialog) }
         )
     }

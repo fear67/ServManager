@@ -10,5 +10,6 @@ data class CommandQueue (
     val command: String,
     val status: String = "In_queue",
     val datetime_receipt: String? = null,
-    val datetime_execution: String? = null
+    val datetime_execution: String? = null,
+    val server_output: String? = null
 )

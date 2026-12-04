@@ -16,6 +16,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -23,6 +24,7 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.servmanager.domain.models.CommandQueue
 import com.example.servmanager.domain.models.Server
+import com.example.servmanager.presentation.utils.BiometricHelper
 import com.example.servmanager.presentation.viewmodels.TerminalEffect
 import com.example.servmanager.presentation.viewmodels.TerminalIntent
 import com.example.servmanager.presentation.viewmodels.TerminalUiState
@@ -63,6 +65,8 @@ fun TerminalScreen(
 ) {
     val server = state.server
 
+    val context = LocalContext.current
+
     if (state.showBiometricDialog) {
         ServBiometricDialog(
             title = "Authorize command",
@@ -74,7 +78,19 @@ fun TerminalScreen(
                     tint = MaterialTheme.colorScheme.primary
                 )
             },
-            onAllowClick = { onIntent(TerminalIntent.ConfirmBiometric) },
+            onAllowClick = {
+                if (BiometricHelper.canAuthenticate(context)) {
+                    BiometricHelper.showPrompt(
+                        context = context,
+                        title = "Выполнение команды",
+                        subtitle = "Подтвердите отправку '${state.commandInput.trim()}'",
+                        onSuccess = { onIntent(TerminalIntent.ConfirmBiometric) },
+                        onError = { onIntent(TerminalIntent.DismissBiometric) }
+                    )
+                } else {
+                    onIntent(TerminalIntent.ConfirmBiometric)
+                }
+            },
             onDenyClick = { onIntent(TerminalIntent.DismissBiometric) }
         )
     }
@@ -200,12 +216,12 @@ fun TerminalScreen(
                     }
                     val formattedTime = formatUtcTime(cmd.datetime_receipt)
                     TerminalCommandCard(
-                        timestampAndAuthor = "$formattedTime · Operator",
-                        command = cmd.command,
-                        statusText = if (cmd.status == "In_queue") "Queued" else cmd.status,
-                        statusVariant = statusVariant,
-                        subStatusText = subNote,
-                        consoleOutput = null
+                            timestampAndAuthor = "$formattedTime · Operator",
+                    command = cmd.command,
+                    statusText = if (cmd.status == "In_queue") "Queued" else cmd.status,
+                    statusVariant = statusVariant,
+                    subStatusText = subNote,
+                    consoleOutput = cmd.server_output?.takeIf { it.isNotBlank() }
                     )
                 }
             }

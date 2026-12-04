@@ -10,7 +10,8 @@ fun CommandQueueEntity.toDomain(): CommandQueue = CommandQueue(
     command = command,
     status = status,
     datetime_receipt = datetimeReceipt,
-    datetime_execution = datetimeExecution
+    datetime_execution = datetimeExecution,
+    server_output = serverOutput
 )
 
 fun CommandQueue.toEntity(): CommandQueueEntity = CommandQueueEntity(
@@ -20,5 +21,6 @@ fun CommandQueue.toEntity(): CommandQueueEntity = CommandQueueEntity(
     command = command,
     status = status,
     datetimeReceipt = datetime_receipt,
-    datetimeExecution = datetime_execution
+    datetimeExecution = datetime_execution,
+    serverOutput = server_output
 )
