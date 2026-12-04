@@ -1,11 +1,20 @@
 package com.example.servmanager.data.remote.servmanagerapi
 
 import com.example.servmanager.data.remote.dto.AuthResponseDto
+import com.example.servmanager.data.remote.dto.EnrollTotpResponseDto
 import com.example.servmanager.data.remote.dto.LoginRequestDto
 import com.example.servmanager.data.remote.dto.ProfileDto
 import com.example.servmanager.data.remote.dto.RegisterRequestDto
+import com.example.servmanager.data.remote.dto.TotpChallengeResponseDto
+import com.example.servmanager.data.remote.dto.UserFactorsResponseDto
+import com.example.servmanager.data.remote.dto.VerifyTotpRequestDto
 import retrofit2.Response
-import retrofit2.http.*
+import retrofit2.http.Body
+import retrofit2.http.GET
+import retrofit2.http.PATCH
+import retrofit2.http.POST
+import retrofit2.http.Path
+import retrofit2.http.Query
 
 interface AuthApi {
 
@@ -24,7 +33,21 @@ interface AuthApi {
     @POST("auth/v1/factors")
     suspend fun enrollTotpFactor(
         @Body body: Map<String, String> = mapOf("factor_type" to "totp")
-    ): Map<String, Any>
+    ): EnrollTotpResponseDto
+
+    @GET("auth/v1/user")
+    suspend fun getCurrentUser(): UserFactorsResponseDto
+
+    @POST("auth/v1/factors/{factorId}/challenge")
+    suspend fun challengeTotpFactor(
+        @Path("factorId") factorId: String
+    ): TotpChallengeResponseDto
+
+    @POST("auth/v1/factors/{factorId}/verify")
+    suspend fun verifyTotpFactor(
+        @Path("factorId") factorId: String,
+        @Body request: VerifyTotpRequestDto
+    ): AuthResponseDto
 
     @GET("rest/v1/Profile")
     suspend fun getProfile(

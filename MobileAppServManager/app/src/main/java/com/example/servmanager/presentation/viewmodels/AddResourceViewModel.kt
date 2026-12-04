@@ -34,7 +34,8 @@ data class AddResourceUiState(
     val groupName: String = "",
     // Общее состояние
     val isSubmitting: Boolean = false,
-    val errorMessage: String? = null
+    val errorMessage: String? = null,
+    val createdServer: com.example.servmanager.domain.models.Server? = null,
 )
 
 sealed interface AddResourceIntent {
@@ -47,6 +48,7 @@ sealed interface AddResourceIntent {
     data class GroupNameChanged(val value: String) : AddResourceIntent
     data object SubmitClicked : AddResourceIntent
     data object BackClicked : AddResourceIntent
+    data object PairingDialogDoneClicked : AddResourceIntent
 }
 
 sealed interface AddResourceEffect {
@@ -113,6 +115,10 @@ class AddResourceViewModel @Inject constructor(
             AddResourceIntent.BackClicked -> {
                 viewModelScope.launch { _effect.emit(AddResourceEffect.NavigateBack) }
             }
+            AddResourceIntent.PairingDialogDoneClicked -> {
+                _state.update { it.copy(createdServer = null) }
+                viewModelScope.launch { _effect.emit(AddResourceEffect.NavigateBack) }
+            }
         }
     }
 
@@ -137,7 +143,7 @@ class AddResourceViewModel @Inject constructor(
                     if (!targetGroupId.isNullOrBlank()) {
                         serverRepository.assignServerToGroup(createdServer.id, targetGroupId)
                     }
-                    _state.update { it.copy(isSubmitting = false) }
+                    _state.update { it.copy(isSubmitting = false, createdServer = createdServer) }
                     _effect.emit(AddResourceEffect.NavigateBack)
                 }
                 is DomainResult.Error -> {

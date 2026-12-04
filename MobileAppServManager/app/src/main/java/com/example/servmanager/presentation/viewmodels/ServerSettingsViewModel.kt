@@ -31,7 +31,9 @@ data class ServerSettingsUiState(
     val errorMessage: String? = null,
     val isSavedSuccess: Boolean = false,
     val groups: List<com.example.servmanager.domain.models.ServerGroup> = emptyList(),
-    val assignedGroupId: String? = null
+    val assignedGroupId: String? = null,
+    val showDeleteDialog: Boolean = false,
+    val isDeleting: Boolean = false,
 )
 
 sealed interface ServerSettingsIntent {
@@ -44,12 +46,16 @@ sealed interface ServerSettingsIntent {
     data object OverviewTabClicked : ServerSettingsIntent
     data object TerminalTabClicked : ServerSettingsIntent
     data class GroupAssigned(val groupId: String) : ServerSettingsIntent
+    data object DeleteClicked : ServerSettingsIntent
+    data object ConfirmDelete : ServerSettingsIntent
+    data object DismissDeleteDialog : ServerSettingsIntent
 }
 
 sealed interface ServerSettingsEffect {
     data object NavigateBack : ServerSettingsEffect
     data class NavigateToOverview(val serverId: String) : ServerSettingsEffect
     data class NavigateToTerminal(val serverId: String) : ServerSettingsEffect
+    data object NavigateAfterDelete : ServerSettingsEffect
 }
 
 @HiltViewModel
@@ -140,6 +146,13 @@ class ServerSettingsViewModel @Inject constructor(
                     }
                 }
             }
+            ServerSettingsIntent.DeleteClicked -> {
+                _state.update { it.copy(showDeleteDialog = true, errorMessage = null) }
+            }
+            ServerSettingsIntent.DismissDeleteDialog -> {
+                _state.update { it.copy(showDeleteDialog = false) }
+            }
+            ServerSettingsIntent.ConfirmDelete -> deleteServer()
         }
     }
 
@@ -183,6 +196,29 @@ class ServerSettingsViewModel @Inject constructor(
                         else -> "Не удалось сохранить настройки"
                     }
                     _state.update { it.copy(isSaving = false, errorMessage = message) }
+                }
+            }
+        }
+    }
+
+    private fun deleteServer() {
+        if (_state.value.isDeleting) return
+
+        viewModelScope.launch {
+            _state.update { it.copy(showDeleteDialog = false, isDeleting = true, errorMessage = null) }
+
+            when (val res = serverRepository.deleteServer(serverId)) {
+                is DomainResult.Success -> {
+                    _state.update { it.copy(isDeleting = false) }
+                    _effect.emit(ServerSettingsEffect.NavigateAfterDelete)
+                }
+                is DomainResult.Error -> {
+                    val msg = if (res.error is DomainError.NetworkUnavailable) {
+                        "Нет подключения к сети"
+                    } else {
+                        "Не удалось удалить сервер"
+                    }
+                    _state.update { it.copy(isDeleting = false, errorMessage = msg) }
                 }
             }
         }

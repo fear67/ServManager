@@ -43,6 +43,7 @@ import com.example.servmanager.ui.theme.components.ServInputBox
 @Composable
 fun LoginRoute(
     onNavigateToTwoFactor: () -> Unit,
+    onNavigateToServers: () -> Unit,
     onNavigateToForgotPassword: () -> Unit = {},
     viewModel: LoginViewModel = hiltViewModel(),
     onNavigateToRegister: () -> Unit = {}
@@ -53,8 +54,10 @@ fun LoginRoute(
         viewModel.effect.collect { effect ->
             when (effect) {
                 LoginEffect.NavigateToTwoFactor -> onNavigateToTwoFactor()
+                LoginEffect.NavigateToServers -> onNavigateToServers()
                 LoginEffect.NavigateToForgotPassword -> onNavigateToForgotPassword()
                 LoginEffect.NavigateToRegister -> onNavigateToRegister()
+
             }
         }
     }

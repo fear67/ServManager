@@ -42,6 +42,9 @@ fun AppNavigation(
                 },
                 onNavigateToRegister = {
                     navController.navigate(Screen.Register.route)
+                },
+                onNavigateToServers = {
+                    navController.navigate(Screen.Servers.route)
                 }
             )
         }
@@ -150,6 +153,11 @@ fun AppNavigation(
                 onNavigateToTerminal = { serverId ->
                     navController.navigate(Screen.Terminal.createRoute(serverId)) {
                         popUpTo(Screen.ServerOverview.route)
+                    }
+                },
+                onNavigateAfterDelete = {
+                    navController.navigate(Screen.Servers.route) {
+                        popUpTo(Screen.Servers.route) { inclusive = true }
                     }
                 }
             )

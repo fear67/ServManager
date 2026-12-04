@@ -24,7 +24,15 @@ data class SettingsUiState(
     val qrSecondsLeft: Int = 0,
     val isLoading: Boolean = true,
     val isUpdatingPush: Boolean = false,
-    val errorMessage: String? = null
+    val errorMessage: String? = null,
+    val isTotpEnabled: Boolean = false,
+    val showTotpDialog: Boolean = false,
+    val totpFactorId: String = "",
+    val totpSecret: String = "",
+    val totpUri: String = "",
+    val totpCodeInput: String = "",
+    val isTotpLoading: Boolean = false,
+    val totpError: String? = null
 )
 
 sealed interface SettingsIntent {
@@ -53,6 +61,7 @@ class SettingsViewModel @Inject constructor(
 
     init {
         loadProfile()
+        checkTotpStatus()
     }
 
     private fun loadProfile() {
@@ -138,5 +147,81 @@ class SettingsViewModel @Inject constructor(
             authRepository.logout()
             _effect.emit(SettingsEffect.NavigateToLogin)
         }
+    }
+
+    private fun checkTotpStatus() {
+        viewModelScope.launch {
+            authRepository.isTotpEnabled().onSuccess { enabled ->
+                _state.update { it.copy(isTotpEnabled = enabled) }
+            }
+        }
+    }
+
+    fun onStartTotpSetup() {
+        viewModelScope.launch {
+            _state.update { it.copy(isTotpLoading = true, totpError = null) }
+            authRepository.startTotpEnrollment()
+                .onSuccess { response ->
+                    _state.update {
+                        it.copy(
+                            isTotpLoading = false,
+                            showTotpDialog = true,
+                            totpFactorId = response.id,
+                            totpSecret = response.totp.secret,
+                            totpUri = response.totp.uri,
+                            totpCodeInput = ""
+                        )
+                    }
+                }
+                .onFailure { e ->
+                    _state.update {
+                        it.copy(
+                            isTotpLoading = false,
+                            totpError = e.message ?: "Ошибка создания 2FA"
+                        )
+                    }
+                }
+        }
+    }
+
+    fun onTotpCodeChange(code: String) {
+        if (code.length <= 6 && code.all { it.isDigit() }) {
+            _state.update { it.copy(totpCodeInput = code, totpError = null) }
+        }
+    }
+
+    fun onConfirmTotpSetup() {
+        val currentState = _state.value
+        if (currentState.totpCodeInput.length != 6) {
+            _state.update { it.copy(totpError = "Введите 6-значный код") }
+            return
+        }
+
+        viewModelScope.launch {
+            _state.update { it.copy(isTotpLoading = true, totpError = null) }
+            authRepository.confirmTotpEnrollment(currentState.totpFactorId, currentState.totpCodeInput)
+                .onSuccess {
+                    _state.update {
+                        it.copy(
+                            isTotpLoading = false,
+                            showTotpDialog = false,
+                            isTotpEnabled = true,
+                            totpCodeInput = ""
+                        )
+                    }
+                }
+                .onFailure {
+                    _state.update {
+                        it.copy(
+                            isTotpLoading = false,
+                            totpError = "Неверный код. Попробуйте ещё раз"
+                        )
+                    }
+                }
+        }
+    }
+
+    fun onDismissTotpDialog() {
+        _state.update { it.copy(showTotpDialog = false, totpError = null) }
     }
 }

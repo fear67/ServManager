@@ -48,3 +48,37 @@ data class UserServerResponseDto(
     @SerialName("User")
     val user: String
 )
+@Serializable
+data class EnrollTotpResponseDto(
+    val id: String,
+    val totp: TotpDetailsDto
+)
+
+@Serializable
+data class TotpDetailsDto(
+    val secret: String,
+    val uri: String
+)
+
+@Serializable
+data class TotpChallengeResponseDto(
+    val id: String
+)
+
+@Serializable
+data class VerifyTotpRequestDto(
+    @SerialName("challenge_id") val challengeId: String,
+    val code: String
+)
+
+@Serializable
+data class UserFactorsResponseDto(
+    val factors: List<FactorItemDto> = emptyList()
+)
+
+@Serializable
+data class FactorItemDto(
+    val id: String,
+    val status: String,
+    @SerialName("factor_type") val factorType: String = ""
+)

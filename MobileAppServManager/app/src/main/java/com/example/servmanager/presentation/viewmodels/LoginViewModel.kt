@@ -13,7 +13,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import javax.inject.Inject
-
+import com.example.servmanager.domain.repository.AuthRepository
 data class LoginUiState(
     val email: String = "",
     val password: String = "",
@@ -33,13 +33,15 @@ sealed interface LoginIntent {
 
 sealed interface LoginEffect {
     data object NavigateToTwoFactor : LoginEffect
+    data object NavigateToServers : LoginEffect
     data object NavigateToForgotPassword : LoginEffect
     data object NavigateToRegister : LoginEffect
 }
 
 @HiltViewModel
 class LoginViewModel @Inject constructor(
-    private val authenticateUserUseCase: AuthenticateUserUseCase
+    private val authenticateUserUseCase: AuthenticateUserUseCase,
+    private val authRepository: AuthRepository
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(LoginUiState())
@@ -76,8 +78,23 @@ class LoginViewModel @Inject constructor(
 
             when (val result = authenticateUserUseCase(password = current.password, email = current.email)) {
                 is DomainResult.Success -> {
-                    _state.update { it.copy(isLoading = false) }
-                    _effect.emit(LoginEffect.NavigateToTwoFactor)
+                    authRepository.getVerifiedTotpFactorId()
+                        .onSuccess { factorId ->
+                            _state.update { it.copy(isLoading = false) }
+                            if (factorId != null) {
+                                _effect.emit(LoginEffect.NavigateToTwoFactor)
+                            } else {
+                                _effect.emit(LoginEffect.NavigateToServers)
+                            }
+                        }
+                        .onFailure {
+                            _state.update {
+                                it.copy(
+                                    isLoading = false,
+                                    errorMessage = "Ошибка проверки статуса 2FA"
+                                )
+                            }
+                        }
                 }
                 is DomainResult.Error -> {
                     val message = when (val err = result.error) {

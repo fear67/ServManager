@@ -1,6 +1,8 @@
 package com.example.servmanager.presentation.views
 
+import android.content.Intent
 import android.content.res.Configuration
+import android.net.Uri
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.isSystemInDarkTheme
@@ -10,6 +12,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowForward
+import androidx.compose.material.icons.outlined.ContentCopy
 import androidx.compose.material.icons.outlined.Dns
 import androidx.compose.material.icons.outlined.VerifiedUser
 import androidx.compose.material3.*
@@ -20,6 +23,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalClipboardManager
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -64,6 +70,9 @@ fun TwoFactorScreen(
     onIntent: (TwoFactorIntent) -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val clipboardManager = LocalClipboardManager.current
+    val context = LocalContext.current
+
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
         topBar = {
@@ -149,7 +158,63 @@ fun TwoFactorScreen(
                 color = MaterialTheme.colorScheme.onBackground
             )
 
-            Spacer(modifier = Modifier.height(48.dp))
+            Spacer(modifier = Modifier.height(36.dp))
+
+            // Если это первый вход — показываем привязку аутентификатора
+            if (state.isEnrollmentMode && state.totpSecret.isNotBlank()) {
+                Surface(
+                    shape = RoundedCornerShape(18.dp),
+                    color = MaterialTheme.colorScheme.surface,
+                    border = BorderStroke(1.dp, ServManagerTheme.colors.borderCard),
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Column(
+                        modifier = Modifier.padding(16.dp),
+                        verticalArrangement = Arrangement.spacedBy(10.dp)
+                    ) {
+                        Text(
+                            text = "Setup Authenticator",
+                            style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.Bold),
+                            color = MaterialTheme.colorScheme.onSurface
+                        )
+                        Text(
+                            text = "Add this key to Google Authenticator or Yandex Key, then enter the 6-digit code below:",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                        OutlinedButton(
+                            onClick = {
+                                clipboardManager.setText(AnnotatedString(state.totpSecret))
+                            },
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Icon(
+                                imageVector = Icons.Outlined.ContentCopy,
+                                contentDescription = null,
+                                modifier = Modifier.size(16.dp)
+                            )
+                            Spacer(modifier = Modifier.width(8.dp))
+                            Text(text = state.totpSecret)
+                        }
+                        if (state.totpUri.isNotBlank()) {
+                            TextButton(
+                                onClick = {
+                                    runCatching {
+                                        context.startActivity(
+                                            Intent(Intent.ACTION_VIEW, Uri.parse(state.totpUri))
+                                        )
+                                    }
+                                },
+                                modifier = Modifier.fillMaxWidth()
+                            ) {
+                                Text("Open Authenticator App")
+                            }
+                        }
+                    }
+                }
+
+                Spacer(modifier = Modifier.height(16.dp))
+            }
 
             // Карточка с заголовком 2FA и 6 ячейками ввода
             Surface(
@@ -172,24 +237,19 @@ fun TwoFactorScreen(
                             modifier = Modifier.size(18.dp)
                         )
                         Text(
-                            text = "Two-factor authentication",
-                            style = MaterialTheme.typography.bodySmall.copy(
+                            text = "Two-factor authentication",style = MaterialTheme.typography.bodySmall.copy(
                                 fontWeight = FontWeight.Bold
                             ),
                             color = MaterialTheme.colorScheme.onSurface
                         )
                     }
-
                     Spacer(modifier = Modifier.height(6.dp))
-
                     Text(
                         text = "Enter the 6-digit code from your authenticator.",
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
-
                     Spacer(modifier = Modifier.height(16.dp))
-
                     OtpCodeInput(
                         code = state.code,
                         onCodeChange = { onIntent(TwoFactorIntent.CodeChanged(it)) }
@@ -197,27 +257,5 @@ fun TwoFactorScreen(
                 }
             }
         }
-    }
-}
-
-@Preview(
-    name = "TwoFactor - Light",
-    uiMode = Configuration.UI_MODE_NIGHT_NO,
-    showBackground = true,
-    showSystemUi = true
-)
-@Preview(
-    name = "TwoFactor - Dark",
-    uiMode = Configuration.UI_MODE_NIGHT_YES,
-    showBackground = true,
-    showSystemUi = true
-)
-@Composable
-private fun TwoFactorScreenPreview() {
-    ServManagerTheme(darkTheme = isSystemInDarkTheme()) {
-        TwoFactorScreen(
-            state = TwoFactorUiState(code = "842196"),
-            onIntent = {}
-        )
     }
 }

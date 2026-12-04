@@ -73,7 +73,59 @@ fun AddServerScreen(
     modifier: Modifier = Modifier
 ) {
     val isServerTab = state.selectedTab == AddResourceTab.SERVER
+    val clipboard = androidx.compose.ui.platform.LocalClipboardManager.current
+    val createdServer = state.createdServer
 
+    if (createdServer != null) {
+        val isWin = createdServer.OC_type.equals("Windows", ignoreCase = true)
+        val installCommand = if (isWin) {
+            "irm https://servmanager.io | iex; servmanager-agent --id ${createdServer.id} --token ${createdServer.Token}"
+        } else {
+            "curl -sSL https://servmanager.io | sudo bash -s -- --id ${createdServer.id} --token ${createdServer.Token}"
+        }
+
+        AlertDialog(
+            onDismissRequest = {},
+            containerColor = MaterialTheme.colorScheme.surface,
+            title = {
+                Text(
+                    text = "Server registered",
+                    style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold)
+                )
+            },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Text(
+                        text = "Run this command on '${createdServer.Name}' to connect the monitoring agent:",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    Surface(
+                        shape = RoundedCornerShape(12.dp),
+                        color = ServManagerTheme.colors.bgField,
+                        border = BorderStroke(1.dp, ServManagerTheme.colors.borderCard),
+                        modifier = Modifier.clickable {
+                            clipboard.setText(androidx.compose.ui.text.AnnotatedString(installCommand))
+                        }
+                    ) {
+                        Text(
+                            text = installCommand,
+                            style = MaterialTheme.typography.labelSmall.copy(
+                                fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace
+                            ),
+                            color = MaterialTheme.colorScheme.onSurface,
+                            modifier = Modifier.padding(12.dp)
+                        )
+                    }
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = { onIntent(AddResourceIntent.PairingDialogDoneClicked) }) {
+                    Text("Done", color = ServManagerTheme.colors.textBrand, fontWeight = FontWeight.Bold)
+                }
+            }
+        )
+    }
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
         topBar = {

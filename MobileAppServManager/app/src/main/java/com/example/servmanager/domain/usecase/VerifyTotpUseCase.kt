@@ -8,37 +8,17 @@ import javax.inject.Inject
 class VerifyTotpUseCase @Inject constructor(
     private val authRepository: AuthRepository
 ) {
-    private var failedAttempts = 0
-    private val maxAttempts = 3
-
     suspend operator fun invoke(code: String): DomainResult<Unit> {
-        val cleanCode = code.trim()
-
-        if (cleanCode.length != 6 || !cleanCode.all { it.isDigit() }) {
-            return DomainResult.Error(DomainError.ValidationError("Код должен состоять из 6 цифр"))
+        if (code.length != 6 || !code.all { it.isDigit() }) {
+            return DomainResult.Error(DomainError.ValidationError("Введите 6-значный код"))
         }
 
-        val result = authRepository.verifyTotp(cleanCode)
-        return when (result) {
-            is DomainResult.Success -> {
-                failedAttempts = 0
-                DomainResult.Success(Unit)
-            }
-            is DomainResult.Error -> {
-                if (result.error is DomainError.InvalidTotpCode) {
-                    failedAttempts++
-                    if (failedAttempts >= maxAttempts) {
-                        failedAttempts = 0
-                        authRepository.logout()
-                        return DomainResult.Error(DomainError.TotpAttemptsExceeded)
-                    }
-                }
-                result
-            }
-        }
-    }
+        val factorId = authRepository.getVerifiedTotpFactorId().getOrNull()
+            ?: return DomainResult.Error(DomainError.UnknownError("2FA фактор не найден"))
 
-    fun resetAttempts() {
-        failedAttempts = 0
+        return authRepository.confirmTotpEnrollment(factorId, code).fold(
+            onSuccess = { DomainResult.Success(Unit) },
+            onFailure = { DomainResult.Error(DomainError.InvalidTotpCode) }
+        )
     }
 }

@@ -12,18 +12,27 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.outlined.Build
+import androidx.compose.material.icons.outlined.ContentCopy
+import androidx.compose.material.icons.outlined.DeleteOutline
 import androidx.compose.material.icons.outlined.Dns
+import androidx.compose.material.icons.outlined.Key
 import androidx.compose.material.icons.outlined.ShowChart
 import androidx.compose.material.icons.outlined.Terminal
 import androidx.compose.material.icons.outlined.Tune
+import androidx.compose.material.icons.outlined.Visibility
+import androidx.compose.material.icons.outlined.VisibilityOff
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.tooling.preview.Preview
@@ -48,6 +57,7 @@ fun ServerSettingsRoute(
     onNavigateBack: () -> Unit,
     onNavigateToOverview: (String) -> Unit,
     onNavigateToTerminal: (String) -> Unit,
+    onNavigateAfterDelete: () -> Unit,
     viewModel: ServerSettingsViewModel = hiltViewModel()
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -58,6 +68,7 @@ fun ServerSettingsRoute(
                 ServerSettingsEffect.NavigateBack -> onNavigateBack()
                 is ServerSettingsEffect.NavigateToOverview -> onNavigateToOverview(effect.serverId)
                 is ServerSettingsEffect.NavigateToTerminal -> onNavigateToTerminal(effect.serverId)
+                ServerSettingsEffect.NavigateAfterDelete -> onNavigateAfterDelete()
             }
         }
     }
@@ -75,6 +86,40 @@ fun ServerSettingsScreen(
     modifier: Modifier = Modifier
 ) {
     val server = state.server
+
+    var isTokenVisible by remember { mutableStateOf(false) }
+
+    val clipboard = LocalClipboardManager.current
+    if (state.showDeleteDialog) {
+        AlertDialog(
+            onDismissRequest = { onIntent(ServerSettingsIntent.DismissDeleteDialog) },
+            containerColor = MaterialTheme.colorScheme.surface,
+            title = {
+                Text(
+                    text = "Delete server?",
+                    style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
+                    color = MaterialTheme.colorScheme.onSurface
+                )
+            },
+            text = {
+                Text(
+                    text = "Are you sure you want to delete '${server?.Name ?: "this server"}'? All telemetry logs and command history will be removed.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            },
+            confirmButton = {
+                TextButton(onClick = { onIntent(ServerSettingsIntent.ConfirmDelete) }) {
+                    Text("Delete", color = ServManagerTheme.colors.textError, fontWeight = FontWeight.Bold)
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { onIntent(ServerSettingsIntent.DismissDeleteDialog) }) {
+                    Text("Cancel", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+            }
+        )
+    }
 
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
@@ -151,6 +196,127 @@ fun ServerSettingsScreen(
                     )
                 }
             )
+            if (server != null) {
+                val isWin = server.OC_type.equals("Windows", ignoreCase = true)
+                val installCommand = if (isWin) {
+                    "irm https://servmanager.io | iex; servmanager-agent --id ${server.id} --token ${server.Token}"
+                } else {
+                    "curl -sSL https://servmanager.io | sudo bash -s -- --id ${server.id} --token ${server.Token}"
+                }
+
+                Surface(
+                    shape = RoundedCornerShape(18.dp),
+                    color = ServManagerTheme.colors.bgField,
+                    border = BorderStroke(1.dp, ServManagerTheme.colors.borderCard),
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Column(
+                        modifier = Modifier.padding(16.dp),
+                        verticalArrangement = Arrangement.spacedBy(10.dp)
+                    ) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.SpaceBetween
+                        ) {
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                            ) {
+                                Icon(
+                                    imageVector = androidx.compose.material.icons.Icons.Outlined.Key,
+                                    contentDescription = null,
+                                    tint = ServManagerTheme.colors.textBrand,
+                                    modifier = Modifier.size(18.dp)
+                                )
+                                Text(
+                                    text = "Agent pairing",
+                                    style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.Bold),
+                                    color = MaterialTheme.colorScheme.onSurface
+                                )
+                            }
+
+                            Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                                IconButton(
+                                    onClick = { isTokenVisible = !isTokenVisible },
+                                    modifier = Modifier.size(28.dp)
+                                ) {
+                                    Icon(
+                                        imageVector = if (isTokenVisible) {
+                                            androidx.compose.material.icons.Icons.Outlined.VisibilityOff
+                                        } else {
+                                            androidx.compose.material.icons.Icons.Outlined.Visibility
+                                        },
+                                        contentDescription = "Toggle token",
+                                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        modifier = Modifier.size(16.dp)
+                                    )
+                                }
+                                IconButton(
+                                    onClick = {
+                                        clipboard.setText(androidx.compose.ui.text.AnnotatedString(server.Token))
+                                    },
+                                    modifier = Modifier.size(28.dp)
+                                ) {
+                                    Icon(
+                                        imageVector = androidx.compose.material.icons.Icons.Outlined.ContentCopy,
+                                        contentDescription = "Copy token",
+                                        tint = ServManagerTheme.colors.textBrand,
+                                        modifier = Modifier.size(16.dp)
+                                    )
+                                }
+                            }
+                        }
+
+                        Text(
+                            text = if (isTokenVisible) "Token: ${server.Token}" else "Token: ••••••••••••••••••••••••",
+                            style = MaterialTheme.typography.labelSmall.copy(
+                                fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace
+                            ),
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            maxLines = 1,
+                            overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
+                        )
+
+                        Surface(
+                            shape = RoundedCornerShape(10.dp),
+                            color = MaterialTheme.colorScheme.surface,
+                            border = BorderStroke(1.dp, ServManagerTheme.colors.borderCard),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clickable {
+                                    clipboard.setText(androidx.compose.ui.text.AnnotatedString(installCommand))
+                                }
+                        ) {
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(horizontal = 12.dp, vertical = 10.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.SpaceBetween
+                            ) {
+                                Text(
+                                    text = installCommand,
+                                    style = MaterialTheme.typography.labelSmall.copy(
+                                        fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace
+                                    ),
+                                    color = MaterialTheme.colorScheme.onSurface,
+                                    maxLines = 2,
+                                    overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+                                    modifier = Modifier.weight(1f)
+                                )
+                                Spacer(modifier = Modifier.width(8.dp))
+                                Icon(
+                                    imageVector = androidx.compose.material.icons.Icons.Outlined.ContentCopy,
+                                    contentDescription = "Copy install command",
+                                    tint = ServManagerTheme.colors.textBrand,
+                                    modifier = Modifier.size(16.dp)
+                                )
+                            }
+                        }
+                    }
+                }
+            }
             if (state.groups.isNotEmpty()) {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(
@@ -287,6 +453,36 @@ fun ServerSettingsScreen(
                 }
             }
             Spacer(modifier = Modifier.height(12.dp))
+
+            Surface(
+                onClick = { onIntent(ServerSettingsIntent.DeleteClicked) },
+                enabled = !state.isDeleting,
+                shape = RoundedCornerShape(16.dp),
+                color = ServManagerTheme.colors.bgError,
+                border = BorderStroke(1.dp, ServManagerTheme.colors.textError.copy(alpha = 0.25f)),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(50.dp)
+            ) {
+                Row(
+                    modifier = Modifier.fillMaxSize(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.Center
+                ) {
+                    Icon(
+                        imageVector = androidx.compose.material.icons.Icons.Outlined.DeleteOutline,
+                        contentDescription = null,
+                        tint = ServManagerTheme.colors.textError,
+                        modifier = Modifier.size(18.dp)
+                    )
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Text(
+                        text = if (state.isDeleting) "Deleting server..." else "Delete server",
+                        style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.Bold),
+                        color = ServManagerTheme.colors.textError
+                    )
+                }
+            }
         }
     }
 }

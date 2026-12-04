@@ -4,6 +4,7 @@ import com.example.servmanager.data.local.SessionStorage
 import com.example.servmanager.data.local.entities.ProfileEntity
 import com.example.servmanager.data.local.localdatasourse.AuthLocalDataSource
 import com.example.servmanager.data.local.mappers.toDomain
+import com.example.servmanager.data.remote.dto.EnrollTotpResponseDto
 import com.example.servmanager.data.remote.mappers.toEntity
 import com.example.servmanager.data.remote.remotedatasourse.AuthRemoteDataSource
 import com.example.servmanager.domain.models.DomainError
@@ -38,8 +39,7 @@ class AuthRepositoryImpl @Inject constructor(
                 localDataSource.saveProfile(
                     ProfileEntity(id = userId, enablePush = false, login = login)
                 )
-                val totpUri = runCatching { remoteDataSource.enrollTotpFactor() }.getOrDefault("")
-                DomainResult.Success(totpUri)
+                DomainResult.Success(data = "")
             } else {
                 // Пользователь создан, письмо с подтверждением отправлено на email
                 DomainResult.Success("CONFIRM_EMAIL_SENT")
@@ -159,5 +159,25 @@ class AuthRepositoryImpl @Inject constructor(
         }
     }
 
+    override suspend fun startTotpEnrollment(): Result<EnrollTotpResponseDto> = runCatching {
+        remoteDataSource.enrollTotp()
+    }
 
+    override suspend fun confirmTotpEnrollment(factorId: String, code: String): Result<Unit> = runCatching {
+        val authResponse = remoteDataSource.verifyTotp(factorId, code)
+        sessionStorage.saveSession(
+            accessToken = authResponse.accessToken.orEmpty(),
+            refreshToken = authResponse.refreshToken.orEmpty(),
+            userId = authResponse.user?.id.orEmpty()
+        )
+        sessionStorage.setTwoFactorVerified(true)
+    }
+
+    override suspend fun isTotpEnabled(): Result<Boolean> = runCatching {
+        remoteDataSource.getVerifiedTotpFactorId() != null
+    }
+
+    override suspend fun getVerifiedTotpFactorId(): Result<String?> = runCatching {
+        remoteDataSource.getVerifiedTotpFactorId()
+    }
 }

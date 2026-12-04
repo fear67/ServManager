@@ -1,5 +1,6 @@
 package com.example.servmanager.domain.repository
 
+import com.example.servmanager.data.remote.dto.EnrollTotpResponseDto
 import com.example.servmanager.domain.models.DomainResult
 import com.example.servmanager.domain.models.Profile
 
@@ -12,4 +13,9 @@ interface AuthRepository {
     suspend fun logout(): DomainResult<Unit>
     suspend fun register(email: String, password: String, login: String): DomainResult<String>
     suspend fun generateQrSessionToken(): DomainResult<String>
+    suspend fun startTotpEnrollment(): Result<EnrollTotpResponseDto>
+    suspend fun confirmTotpEnrollment(factorId: String, code: String): Result<Unit>
+    suspend fun isTotpEnabled(): Result<Boolean>
+    suspend fun getVerifiedTotpFactorId(): Result<String?>
+
 }
