@@ -29,7 +29,9 @@ data class ServerSettingsUiState(
     val isLoading: Boolean = true,
     val isSaving: Boolean = false,
     val errorMessage: String? = null,
-    val isSavedSuccess: Boolean = false
+    val isSavedSuccess: Boolean = false,
+    val groups: List<com.example.servmanager.domain.models.ServerGroup> = emptyList(),
+    val assignedGroupId: String? = null
 )
 
 sealed interface ServerSettingsIntent {
@@ -41,6 +43,7 @@ sealed interface ServerSettingsIntent {
     data object BackClicked : ServerSettingsIntent
     data object OverviewTabClicked : ServerSettingsIntent
     data object TerminalTabClicked : ServerSettingsIntent
+    data class GroupAssigned(val groupId: String) : ServerSettingsIntent
 }
 
 sealed interface ServerSettingsEffect {
@@ -76,6 +79,9 @@ class ServerSettingsViewModel @Inject constructor(
             val server = (serverRes as? DomainResult.Success)?.data
             val params = (paramsRes as? DomainResult.Success)?.data
 
+            val groupsRes = serverRepository.getGroups()
+            val groups = (groupsRes as? DomainResult.Success)?.data.orEmpty()
+
             _state.update {
                 it.copy(
                     server = server,
@@ -84,6 +90,7 @@ class ServerSettingsViewModel @Inject constructor(
                     ramThreshold = (params?.RAM_threshold ?: 90).toString(),
                     heartbeatTimeout = (params?.heartbeat_timeout ?: 60).toString(),
                     maintenanceMode = params?.maintenance_mode ?: false,
+                    groups = groups,
                     isLoading = false
                 )
             }
@@ -116,6 +123,22 @@ class ServerSettingsViewModel @Inject constructor(
             }
             ServerSettingsIntent.TerminalTabClicked -> {
                 viewModelScope.launch { _effect.emit(ServerSettingsEffect.NavigateToTerminal(serverId)) }
+            }
+            is ServerSettingsIntent.GroupAssigned -> {
+                viewModelScope.launch {
+                    when (val res = serverRepository.assignServerToGroup(serverId, intent.groupId)) {
+                        is DomainResult.Success -> {
+                            _state.update {
+                                it.copy(assignedGroupId = intent.groupId, isSavedSuccess = true, errorMessage = null)
+                            }
+                        }
+                        is DomainResult.Error -> {
+                            val msg = (res.error as? DomainError.UnknownError)?.cause
+                                ?: "Не удалось добавить сервер в группу"
+                            _state.update { it.copy(errorMessage = msg) }
+                        }
+                    }
+                }
             }
         }
     }

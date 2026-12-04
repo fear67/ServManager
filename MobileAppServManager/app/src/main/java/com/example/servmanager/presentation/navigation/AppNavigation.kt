@@ -9,6 +9,7 @@ import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.navArgument
+import com.example.servmanager.presentation.views.AddServerRoute
 import com.example.servmanager.presentation.views.AlertsRoute
 import com.example.servmanager.presentation.views.BiometricUnlockScreen
 import com.example.servmanager.presentation.views.LoginRoute
@@ -115,7 +116,9 @@ fun AppNavigation(
         }
 
         composable(Screen.AddServer.route) {
-            // AddServerRoute(onBack = { navController.navigateUp() })
+            AddServerRoute(
+                onNavigateBack = { navController.navigateUp() }
+            )
         }
 
         composable(

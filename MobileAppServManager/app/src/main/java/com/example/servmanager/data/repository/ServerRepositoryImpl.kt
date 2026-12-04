@@ -14,6 +14,7 @@ import com.example.servmanager.domain.models.ServerGroup
 import com.example.servmanager.domain.models.ServerParameters
 import com.example.servmanager.domain.repository.ServerRepository
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onStart
 import retrofit2.HttpException
@@ -32,6 +33,14 @@ class ServerRepositoryImpl @Inject constructor(
             .onStart {
                 runCatching {
                     val remote = remoteDataSource.getServers()
+                    val remoteIds = remote.map { it.id }.toSet()
+                    val localServers = localDataSource.observeServers().firstOrNull().orEmpty()
+
+                    // Удаляем из Room серверы, которых больше нет в Supabase
+                    localServers.filter { it.id !in remoteIds }.forEach { deleted ->
+                        localDataSource.deleteServer(deleted.id)
+                    }
+
                     localDataSource.saveServers(remote.map { it.toEntity() })
                 }
             }

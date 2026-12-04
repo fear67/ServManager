@@ -109,6 +109,9 @@ class ServerListViewModel @Inject constructor(
         }
     }
 
+    fun refreshGroups() {
+        loadGroups()
+    }
     fun onIntent(intent: ServerListIntent) {
         when (intent) {
             is ServerListIntent.SearchChanged -> {
@@ -171,4 +174,6 @@ class ServerListViewModel @Inject constructor(
                     server.IP?.contains(clean, ignoreCase = true) == true
         }
     }
+
+
 }

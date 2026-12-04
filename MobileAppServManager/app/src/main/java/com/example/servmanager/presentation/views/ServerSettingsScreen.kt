@@ -151,7 +151,44 @@ fun ServerSettingsScreen(
                     )
                 }
             )
-
+            if (state.groups.isNotEmpty()) {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(
+                        text = "Assign to group",
+                        style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.Bold),
+                        color = MaterialTheme.colorScheme.onBackground
+                    )
+                    androidx.compose.foundation.lazy.LazyRow(
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        items(state.groups.size) { index ->
+                            val group = state.groups[index]
+                            val isSelected = state.assignedGroupId == group.id
+                            Surface(
+                                shape = RoundedCornerShape(12.dp),
+                                color = if (isSelected) MaterialTheme.colorScheme.surface else ServManagerTheme.colors.bgField,
+                                border = BorderStroke(
+                                    1.dp,
+                                    if (isSelected) MaterialTheme.colorScheme.primary else ServManagerTheme.colors.borderCard
+                                ),
+                                modifier = Modifier.clickable {
+                                    onIntent(ServerSettingsIntent.GroupAssigned(group.id))
+                                }
+                            ) {
+                                Text(
+                                    text = group.name,
+                                    style = MaterialTheme.typography.labelSmall.copy(
+                                        fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal
+                                    ),
+                                    color = if (isSelected) ServManagerTheme.colors.textBrand
+                                    else MaterialTheme.colorScheme.onSurfaceVariant,
+                                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp)
+                                )
+                            }
+                        }
+                    }
+                }
+            }
             // 2. Заголовок секции порогов
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Text(

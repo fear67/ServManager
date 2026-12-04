@@ -53,12 +53,14 @@ fun ServerListRoute(
     val state by viewModel.state.collectAsStateWithLifecycle()
 
     LaunchedEffect(Unit) {
+        viewModel.refreshGroups()
         viewModel.effect.collect { effect ->
             when (effect) {
                 is ServerListEffect.NavigateToServerOverview -> onNavigateToServerOverview(effect.serverId)
                 ServerListEffect.NavigateToAddServer -> onNavigateToAddServer()
             }
         }
+
     }
 
     ServerListScreen(

@@ -65,8 +65,21 @@ class ServerRemoteDataSource @Inject constructor(
     }
 
     suspend fun assignServerToGroup(serverId: String, groupId: String) {
-        val response = api.assignServerToGroup(GroupServerLinkDto(server = serverId, group = groupId))
-        if (!response.isSuccessful) throw HttpException(response)
+        val nowIso = java.text.SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss'Z'", java.util.Locale.US).apply {
+            timeZone = java.util.TimeZone.getTimeZone("UTC")
+        }.format(java.util.Date())
+
+        val response = api.assignServerToGroup(
+            GroupServerLinkDto(
+                createdAt = nowIso,
+                server = serverId,
+                group = groupId
+            )
+        )
+        if (!response.isSuccessful) {
+            val errorBody = response.errorBody()?.string()
+            throw IllegalStateException("Ошибка привязки к группе (${response.code()}): $errorBody")
+        }
     }
 
     suspend fun getGroupLinks(groupId: String): List<GroupServerLinkDto> {
