@@ -40,6 +40,10 @@ sealed interface SettingsIntent {
     data object GenerateQrClicked : SettingsIntent
     data object DismissQrDialog : SettingsIntent
     data object LogoutClicked : SettingsIntent
+    data object StartTotpSetup : SettingsIntent
+    data class TotpCodeChanged(val code: String) : SettingsIntent
+    data object ConfirmTotpSetup : SettingsIntent
+    data object DismissTotpDialog : SettingsIntent
 }
 
 sealed interface SettingsEffect {
@@ -93,6 +97,10 @@ class SettingsViewModel @Inject constructor(
                 _state.update { it.copy(qrToken = null, qrSecondsLeft = 0) }
             }
             SettingsIntent.LogoutClicked -> logout()
+            SettingsIntent.StartTotpSetup -> onStartTotpSetup()
+            is SettingsIntent.TotpCodeChanged -> onTotpCodeChange(intent.code)
+            SettingsIntent.ConfirmTotpSetup -> onConfirmTotpSetup()
+            SettingsIntent.DismissTotpDialog -> onDismissTotpDialog()
         }
     }
 
@@ -177,7 +185,7 @@ class SettingsViewModel @Inject constructor(
                     _state.update {
                         it.copy(
                             isTotpLoading = false,
-                            totpError = e.message ?: "Ошибка создания 2FA"
+                            errorMessage = e.message ?: "Ошибка создания 2FA"
                         )
                     }
                 }

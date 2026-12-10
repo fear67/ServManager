@@ -120,7 +120,90 @@ fun SettingsScreen(
             }
         )
     }
+    if (state.showTotpDialog) {
+        val clipboardManager = androidx.compose.ui.platform.LocalClipboardManager.current
+        val context = androidx.compose.ui.platform.LocalContext.current
 
+        AlertDialog(
+            onDismissRequest = { onIntent(SettingsIntent.DismissTotpDialog) },
+            containerColor = MaterialTheme.colorScheme.surface,
+            title = {
+                Text(
+                    text = "Two-Factor Authentication",
+                    style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold)
+                )
+            },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Text(
+                        text = "Copy this secret key or open your authenticator app, then enter the 6-digit code:",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    OutlinedButton(
+                        onClick = {
+                            clipboardManager.setText(androidx.compose.ui.text.AnnotatedString(state.totpSecret))
+                        },
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Text(
+                            text = "Copy key: ${state.totpSecret}",
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                    }
+                    if (state.totpUri.isNotBlank()) {
+                        TextButton(
+                            onClick = {
+                                runCatching {
+                                    context.startActivity(
+                                        android.content.Intent(
+                                            android.content.Intent.ACTION_VIEW,
+                                            android.net.Uri.parse(state.totpUri)
+                                        )
+                                    )
+                                }
+                            },
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Text("Open Authenticator App", color = ServManagerTheme.colors.textBrand)
+                        }
+                    }
+                    OutlinedTextField(
+                        value = state.totpCodeInput,
+                        onValueChange = { onIntent(SettingsIntent.TotpCodeChanged(it)) },
+                        label = { Text("6-digit code") },
+                        singleLine = true,
+                        keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(
+                            keyboardType = androidx.compose.ui.text.input.KeyboardType.Number
+                        ),
+                        isError = state.totpError != null,
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                    state.totpError?.let { error ->
+                        Text(
+                            text = error,
+                            color = MaterialTheme.colorScheme.error,
+                            style = MaterialTheme.typography.labelSmall
+                        )
+                    }
+                }
+            },
+            confirmButton = {
+                Button(
+                    onClick = { onIntent(SettingsIntent.ConfirmTotpSetup) },
+                    enabled = !state.isTotpLoading
+                ) {
+                    Text(if (state.isTotpLoading) "Verifying..." else "Enable 2FA")
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { onIntent(SettingsIntent.DismissTotpDialog) }) {
+                    Text("Cancel")
+                }
+            }
+        )
+    }
     Column(
         modifier = modifier
             .fillMaxSize()
@@ -206,8 +289,8 @@ fun SettingsScreen(
                     }
 
                     StatusPill(
-                        text = "2FA Active",
-                        variant = BadgeVariant.SUCCESS
+                        text = if (state.isTotpEnabled) "2FA Active" else "2FA Off",
+                        variant = if (state.isTotpEnabled) BadgeVariant.SUCCESS else BadgeVariant.WARNING
                     )
                 }
             }
@@ -315,6 +398,50 @@ fun SettingsScreen(
                             tint = ServManagerTheme.colors.textSuccess,
                             modifier = Modifier.size(18.dp)
                         )
+                    }
+                    HorizontalDivider(thickness = 1.dp, color = ServManagerTheme.colors.borderCard)
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clickable(enabled = !state.isTotpEnabled && !state.isTotpLoading) {
+                                onIntent(SettingsIntent.StartTotpSetup)
+                            }
+                            .padding(16.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween
+                    ) {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(12.dp),
+                            modifier = Modifier.weight(1f)
+                        ) {
+                            Icon(
+                                imageVector = Icons.Outlined.VerifiedUser,
+                                contentDescription = null,
+                                tint = if (state.isTotpEnabled) ServManagerTheme.colors.textSuccess else ServManagerTheme.colors.textBrand,
+                                modifier = Modifier.size(20.dp)
+                            )
+                            Column {
+                                Text(
+                                    text = "Two-factor authentication",
+                                    style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.Bold),
+                                    color = MaterialTheme.colorScheme.onSurface
+                                )
+                                Text(
+                                    text = if (state.isTotpEnabled) "TOTP authenticator is enabled" else "Tap to set up TOTP authenticator",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }
+                        }
+                        if (!state.isTotpEnabled) {
+                            Icon(
+                                imageVector = Icons.Outlined.ChevronRight,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier.size(20.dp)
+                            )
+                        }
                     }
                     HorizontalDivider(thickness = 1.dp, color = ServManagerTheme.colors.borderCard)
                     Row(

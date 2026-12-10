@@ -18,4 +18,5 @@ interface AuthRepository {
     suspend fun isTotpEnabled(): Result<Boolean>
     suspend fun getVerifiedTotpFactorId(): Result<String?>
 
+    fun markSessionComplete()
 }

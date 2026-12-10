@@ -47,9 +47,18 @@ class AuthRepositoryImpl @Inject constructor(
         } catch (_: IOException) {
             DomainResult.Error(DomainError.NetworkUnavailable)
         } catch (e: HttpException) {
-            DomainResult.Error(DomainError.UnknownError(e.message()))
+            if (e.code() == 429) {
+                DomainResult.Error(DomainError.UnknownError("Превышен лимит отправки писем. Попробуйте через час"))
+            } else {
+                val errorBody = e.response()?.errorBody()?.string()
+                val msg = errorBody?.takeIf { it.isNotBlank() }
+                    ?: e.message().takeIf { it.isNotBlank() }
+                    ?: "HTTP ${e.code()}"
+                DomainResult.Error(DomainError.UnknownError(msg))
+            }
         } catch (e: Exception) {
-            DomainResult.Error(DomainError.UnknownError(e.message))
+            val msg = e.message?.takeIf { it.isNotBlank() } ?: e.javaClass.simpleName
+            DomainResult.Error(DomainError.UnknownError(msg))
         }
     }
 
@@ -179,5 +188,9 @@ class AuthRepositoryImpl @Inject constructor(
 
     override suspend fun getVerifiedTotpFactorId(): Result<String?> = runCatching {
         remoteDataSource.getVerifiedTotpFactorId()
+    }
+
+    override fun markSessionComplete() {
+        sessionStorage.setTwoFactorVerified(true)
     }
 }

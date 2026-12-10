@@ -45,7 +45,7 @@ import com.example.servmanager.ui.theme.components.ServInputBox
 
 @Composable
 fun RegisterRoute(
-    onNavigateToTwoFactor: () -> Unit,
+    onNavigateToServers: () -> Unit,
     onNavigateBackToLogin: () -> Unit,
     viewModel: RegisterViewModel = hiltViewModel()
 ) {
@@ -54,7 +54,7 @@ fun RegisterRoute(
     LaunchedEffect(Unit) {
         viewModel.effect.collect { effect ->
             when (effect) {
-                RegisterEffect.NavigateToTwoFactor -> onNavigateToTwoFactor()
+                RegisterEffect.NavigateToServers -> onNavigateToServers()
                 RegisterEffect.NavigateBackToLogin -> onNavigateBackToLogin()
             }
         }

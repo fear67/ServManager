@@ -26,9 +26,15 @@ class AuthRemoteDataSource @Inject constructor(
     }
 
     suspend fun enrollTotp(): EnrollTotpResponseDto {
+        val unverifiedFactors = api.getCurrentUser().factors
+            .filter { it.factorType == "totp" && it.status == "unverified" }
+
+        for (factor in unverifiedFactors) {
+            runCatching { api.deleteTotpFactor(factor.id) }
+        }
+
         return api.enrollTotpFactor()
     }
-
     suspend fun getVerifiedTotpFactorId(): String? {
         return api.getCurrentUser().factors
             .firstOrNull { it.factorType == "totp" && it.status == "verified" }
@@ -67,4 +73,6 @@ class AuthRemoteDataSource @Inject constructor(
         )
         if (!response.isSuccessful) throw HttpException(response)
     }
+
+
 }

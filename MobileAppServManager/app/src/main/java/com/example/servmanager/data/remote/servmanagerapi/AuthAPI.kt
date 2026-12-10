@@ -10,6 +10,7 @@ import com.example.servmanager.data.remote.dto.UserFactorsResponseDto
 import com.example.servmanager.data.remote.dto.VerifyTotpRequestDto
 import retrofit2.Response
 import retrofit2.http.Body
+import retrofit2.http.DELETE
 import retrofit2.http.GET
 import retrofit2.http.PATCH
 import retrofit2.http.POST
@@ -63,5 +64,10 @@ interface AuthApi {
     @POST("rest/v1/Profile")
     suspend fun createProfile(
         @Body body: ProfileDto
+    ): Response<Unit>
+
+    @DELETE("auth/v1/factors/{factorId}")
+    suspend fun deleteTotpFactor(
+        @Path("factorId") factorId: String
     ): Response<Unit>
 }

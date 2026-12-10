@@ -39,7 +39,7 @@ sealed interface RegisterIntent {
 }
 
 sealed interface RegisterEffect {
-    data object NavigateToTwoFactor : RegisterEffect
+    data object NavigateToServers : RegisterEffect
     data object NavigateBackToLogin : RegisterEffect
 }
 
@@ -64,7 +64,8 @@ class RegisterViewModel @Inject constructor(
             RegisterIntent.SubmitRegister -> register()
             RegisterIntent.ProceedToTwoFactor -> {
                 _state.update { it.copy(totpSecretUri = null) }
-                viewModelScope.launch { _effect.emit(RegisterEffect.NavigateToTwoFactor) }
+                authRepository.markSessionComplete()
+                viewModelScope.launch { _effect.emit(RegisterEffect.NavigateToServers) }
             }
             RegisterIntent.BackToLoginClicked -> {
                 viewModelScope.launch { _effect.emit(RegisterEffect.NavigateBackToLogin) }
@@ -114,7 +115,8 @@ class RegisterViewModel @Inject constructor(
                             _state.update { it.copy(totpSecretUri = res.data) }
                         }
                         else -> {
-                            _effect.emit(RegisterEffect.NavigateToTwoFactor)
+                            authRepository.markSessionComplete()
+                            _effect.emit(RegisterEffect.NavigateToServers)
                         }
                     }
                 }

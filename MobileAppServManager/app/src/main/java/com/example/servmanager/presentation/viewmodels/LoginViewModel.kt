@@ -84,6 +84,7 @@ class LoginViewModel @Inject constructor(
                             if (factorId != null) {
                                 _effect.emit(LoginEffect.NavigateToTwoFactor)
                             } else {
+                                authRepository.markSessionComplete()
                                 _effect.emit(LoginEffect.NavigateToServers)
                             }
                         }

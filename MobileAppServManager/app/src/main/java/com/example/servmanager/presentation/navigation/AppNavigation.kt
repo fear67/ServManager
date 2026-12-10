@@ -51,14 +51,17 @@ fun AppNavigation(
 
         composable(Screen.Register.route) {
             RegisterRoute(
-                onNavigateToTwoFactor = {
-                    navController.navigate(Screen.TwoFactor.route)
+                onNavigateToServers = {
+                    navController.navigate(Screen.Servers.route) {
+                        popUpTo(Screen.Login.route) { inclusive = true }
+                    }
                 },
                 onNavigateBackToLogin = {
                     navController.popBackStack()
                 }
             )
         }
+
         composable(Screen.TwoFactor.route) {
             TwoFactorRoute(
                 onNavigateToServers = {
