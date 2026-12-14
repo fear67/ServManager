@@ -17,6 +17,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onStart
+import kotlinx.coroutines.isActive
 import retrofit2.HttpException
 import java.io.IOException
 import javax.inject.Inject
@@ -28,22 +29,27 @@ class ServerRepositoryImpl @Inject constructor(
 ) : ServerRepository {
 
     override fun observeServers(): Flow<List<Server>> {
-        return localDataSource.observeServers()
+        val localFlow = localDataSource.observeServers()
             .map { entities -> entities.map { it.toDomain() } }
-            .onStart {
+
+        val pollingFlow = kotlinx.coroutines.flow.flow<List<Server>> {
+            while (kotlinx.coroutines.currentCoroutineContext().isActive) {
                 runCatching {
                     val remote = remoteDataSource.getServers()
                     val remoteIds = remote.map { it.id }.toSet()
                     val localServers = localDataSource.observeServers().firstOrNull().orEmpty()
 
-                    // Удаляем из Room серверы, которых больше нет в Supabase
                     localServers.filter { it.id !in remoteIds }.forEach { deleted ->
                         localDataSource.deleteServer(deleted.id)
                     }
 
                     localDataSource.saveServers(remote.map { it.toEntity() })
                 }
+                kotlinx.coroutines.delay(10000L)
             }
+        }
+
+        return kotlinx.coroutines.flow.merge(localFlow, pollingFlow)
     }
 
     override suspend fun getServerById(serverId: String): DomainResult<Server> {

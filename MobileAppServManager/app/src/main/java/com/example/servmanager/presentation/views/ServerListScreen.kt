@@ -371,6 +371,5 @@ private fun ServerListScreenPreview() {
                 isLoading = false
             ),
             onIntent = {}
-        )
-    }
+        ) }
 }

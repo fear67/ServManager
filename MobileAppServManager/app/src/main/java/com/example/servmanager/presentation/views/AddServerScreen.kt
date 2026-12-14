@@ -79,9 +79,15 @@ fun AddServerScreen(
     if (createdServer != null) {
         val isWin = createdServer.OC_type.equals("Windows", ignoreCase = true)
         val installCommand = if (isWin) {
-            "irm https://servmanager.io | iex; servmanager-agent --id ${createdServer.id} --token ${createdServer.Token}"
+            "winget install -e --id Python.Python.3.12 --accept-package-agreements --accept-source-agreements; " +
+                    "pip install requests psutil; " +
+                    "python servmanager_agent.py --id ${createdServer.id} --token ${createdServer.Token}"
         } else {
-            "curl -sSL https://servmanager.io | sudo bash -s -- --id ${createdServer.id} --token ${createdServer.Token}"
+            "sudo apt-get update && sudo apt-get install -y python3 python3-pip python3-venv && " +
+                    "python3 -m venv /opt/servmanager-venv && " +
+                    "/opt/servmanager-venv/bin/pip install requests psutil && " +
+                    "nohup /opt/servmanager-venv/bin/python3 /opt/servmanager/servmanager_agent.py " +
+                    "--id ${createdServer.id} --token ${createdServer.Token} > /var/log/servmanager.log 2>&1 &"
         }
 
         AlertDialog(

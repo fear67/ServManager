@@ -144,7 +144,6 @@ class AddResourceViewModel @Inject constructor(
                         serverRepository.assignServerToGroup(createdServer.id, targetGroupId)
                     }
                     _state.update { it.copy(isSubmitting = false, createdServer = createdServer) }
-                    _effect.emit(AddResourceEffect.NavigateBack)
                 }
                 is DomainResult.Error -> {
                     val msg = when (val err = result.error) {
@@ -188,7 +187,6 @@ class AddResourceViewModel @Inject constructor(
                         }
                     }
                     _state.update { it.copy(isSubmitting = false) }
-                    _effect.emit(AddResourceEffect.NavigateBack)
                 }
                 is DomainResult.Error -> {
                     val msg = if (result.error is DomainError.NetworkUnavailable) {

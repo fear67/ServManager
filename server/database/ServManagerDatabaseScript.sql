@@ -60,8 +60,9 @@ CREATE TABLE public.User_Servers (
   created_at timestamp with time zone NOT NULL DEFAULT now(),
   Server uuid NOT NULL,
   User uuid NOT NULL,
-  CONSTRAINT User_Servers_Server_fkey FOREIGN KEY (Server) REFERENCES public.Server_list(id),
-  CONSTRAINT User_Servers_User_fkey FOREIGN KEY (User) REFERENCES auth.users(id)
+  CONSTRAINT User_Servers_pkey PRIMARY KEY (Server, User),
+  CONSTRAINT User_Servers_User_fkey FOREIGN KEY (User) REFERENCES auth.users(id),
+  CONSTRAINT User_Servers_Server_fkey FOREIGN KEY (Server) REFERENCES public.Server_list(id)
 );
 CREATE TABLE public.Server_groups (
   id uuid NOT NULL DEFAULT gen_random_uuid(),
@@ -75,6 +76,7 @@ CREATE TABLE public.Group_server_list (
   created_at timestamp with time zone NOT NULL DEFAULT now(),
   server uuid NOT NULL,
   group uuid NOT NULL,
+  CONSTRAINT Group_server_list_pkey PRIMARY KEY (server, group),
   CONSTRAINT Group_server_list_server_fkey FOREIGN KEY (server) REFERENCES public.Server_list(id),
   CONSTRAINT Group_server_list_group_fkey FOREIGN KEY (group) REFERENCES public.Server_groups(id)
 );
@@ -85,8 +87,9 @@ CREATE TABLE public.Commands_queue (
   command text NOT NULL,
   status USER-DEFINED NOT NULL DEFAULT 'In_queue'::"Command_status",
   datetime_receipt timestamp with time zone NOT NULL DEFAULT now(),
-  datetime_execution timestamp with time zone NOT NULL,
+  datetime_execution timestamp with time zone,
+  server_output text,
   CONSTRAINT Commands_queue_pkey PRIMARY KEY (id),
-  CONSTRAINT Commands_queue_server_fkey FOREIGN KEY (server) REFERENCES public.Server_list(id),
-  CONSTRAINT Commands_queue_sender_fkey FOREIGN KEY (sender) REFERENCES auth.users(id)
+  CONSTRAINT Commands_queue_sender_fkey FOREIGN KEY (sender) REFERENCES auth.users(id),
+  CONSTRAINT Commands_queue_server_fkey FOREIGN KEY (server) REFERENCES public.Server_list(id)
 );

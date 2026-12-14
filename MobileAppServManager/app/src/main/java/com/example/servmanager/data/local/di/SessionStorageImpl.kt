@@ -22,6 +22,17 @@ class SessionStorageImpl @Inject constructor(
             .apply()
     }
 
+    override fun updateTokens(accessToken: String?, refreshToken: String?) {
+        val editor = prefs.edit()
+        if (!accessToken.isNullOrBlank()) {
+            editor.putString(KEY_ACCESS_TOKEN, accessToken)
+        }
+        if (!refreshToken.isNullOrBlank()) {
+            editor.putString(KEY_REFRESH_TOKEN, refreshToken)
+        }
+        editor.apply()
+    }
+
     override fun setTwoFactorVerified(verified: Boolean) {
         prefs.edit().putBoolean(KEY_2FA_VERIFIED, verified).apply()
     }
@@ -34,6 +45,8 @@ class SessionStorageImpl @Inject constructor(
     }
 
     override fun getAccessToken(): String? = prefs.getString(KEY_ACCESS_TOKEN, null)
+
+    override fun getRefreshToken(): String? = prefs.getString(KEY_REFRESH_TOKEN, null)
 
     override fun getUserId(): String? = prefs.getString(KEY_USER_ID, null)
 
