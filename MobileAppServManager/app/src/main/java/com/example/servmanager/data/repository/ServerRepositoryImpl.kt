@@ -1,12 +1,15 @@
 package com.example.servmanager.data.repository
 
+import androidx.room.util.copy
 import com.example.servmanager.data.local.SessionStorage
 import com.example.servmanager.data.local.entities.GroupServerLinkEntity
+import com.example.servmanager.data.local.entities.ServerEntity
 import com.example.servmanager.data.local.localdatasourse.ServerLocalDataSource
 import com.example.servmanager.data.local.mappers.toDomain
 import com.example.servmanager.data.remote.mappers.toDto
 import com.example.servmanager.data.remote.mappers.toEntity
 import com.example.servmanager.data.remote.remotedatasourse.ServerRemoteDataSource
+import com.example.servmanager.data.remote.remotedatasourse.TelemetryRemoteDataSource
 import com.example.servmanager.domain.models.DomainError
 import com.example.servmanager.domain.models.DomainResult
 import com.example.servmanager.domain.models.Server
@@ -24,6 +27,7 @@ import javax.inject.Inject
 
 class ServerRepositoryImpl @Inject constructor(
     private val remoteDataSource: ServerRemoteDataSource,
+    private val telemetryRemoteDataSource: TelemetryRemoteDataSource,
     private val localDataSource: ServerLocalDataSource,
     private val sessionStorage: SessionStorage
 ) : ServerRepository {
@@ -185,5 +189,47 @@ class ServerRepositoryImpl @Inject constructor(
         } catch (e: Exception) {
             DomainResult.Error(DomainError.UnknownError(e.message))
         }
+    }
+
+    private suspend fun applyHeartbeatTimeout(entity: ServerEntity): com.example.servmanager.data.local.entities.ServerEntity {
+        val params = runCatching { remoteDataSource.getServerParameters(entity.id) }.getOrNull()
+        val timeoutSec = (params?.heartbeatTimeout ?: 60).coerceAtLeast(15)
+
+        val latestLog = runCatching { telemetryRemoteDataSource.getLatestServerLog(entity.id) }.getOrNull()
+        val lastTimestampStr = latestLog?.datetime ?: latestLog?.createdAt
+
+        if (lastTimestampStr.isNullOrBlank()) {
+            return entity.copy(status = "Offline")
+        }
+
+        val lastMillis = parseIsoToMillis(lastTimestampStr)
+        val isTimedOut = lastMillis == null || (System.currentTimeMillis() - lastMillis) > timeoutSec * 1000L
+
+        return if (isTimedOut) {
+            entity.copy(status = "Offline")
+        } else {
+            entity
+        }
+    }
+
+    private fun parseIsoToMillis(isoString: String): Long? {
+        val formats = listOf(
+            "yyyy-MM-dd'T'HH:mm:ss.SSSSSSXXX",
+            "yyyy-MM-dd'T'HH:mm:ss.SSSXXX",
+            "yyyy-MM-dd'T'HH:mm:ssXXX",
+            "yyyy-MM-dd'T'HH:mm:ss'Z'"
+        )
+        for (pattern in formats) {
+            try {
+                val sdf = java.text.SimpleDateFormat(pattern, java.util.Locale.US).apply {
+                    timeZone = java.util.TimeZone.getTimeZone("UTC")
+                }
+                val date = sdf.parse(isoString)
+                if (date != null) return date.time
+            } catch (_: Exception) {
+                // Пробуем следующий формат
+            }
+        }
+        return null
     }
 }

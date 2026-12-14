@@ -32,4 +32,11 @@ class TelemetryRemoteDataSource @Inject constructor(
     suspend fun getServerEvents(serverId: String): List<ServerEventDto> {
         return api.getServerEvents(serverFilter = "eq.$serverId")
     }
+
+    suspend fun getLatestServerLog(serverId: String): ServerLogDto? {
+        return api.getServerLogs(
+            serverFilter = "eq.$serverId",
+            limit = 1
+        ).firstOrNull()
+    }
 }

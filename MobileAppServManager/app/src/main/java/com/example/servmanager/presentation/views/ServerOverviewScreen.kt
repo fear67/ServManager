@@ -78,7 +78,7 @@ fun ServerOverviewScreen(
     if (state.pendingPowerAction != null) {
         ServBiometricDialog(
             title = "Confirm ${state.pendingPowerAction.title}",
-            message = "Allow ServManager to execute '${state.pendingPowerAction.command}' on ${server?.Name ?: "server"}?",
+            message = "Allow ServManager to execute '${state.pendingPowerAction.getCommandForOs(server?.OC_type)}' on ${server?.Name ?: "server"}?",
             icon = {
                 Icon(
                     imageVector = Icons.Outlined.Fingerprint,
@@ -212,8 +212,10 @@ fun ServerOverviewScreen(
             }
 
             // 3. Карточка Live utilization (CPU / RAM)
-            val cpuPercent = (log?.CPU_usage ?: 0.0).toInt().coerceIn(0, 100)
-            val ramPercent = (log?.RAM_usage ?: 0.0).toInt().coerceIn(0, 100)
+            val cpuPercent = (log?.CPU_usage ?: 0).toInt().coerceIn(0, 100)
+            val ramPercent = (log?.RAM_usage ?: 0).toInt().coerceIn(0, 100)
+            val diskPercent = (log?.Disk_usage_percantage ?: 0).toInt().coerceIn(0, 100)
+            val diskUsedText = if (log?.Disk_usage != null) "${log.Disk_usage} GB used" else "Storage"
 
             Surface(
                 shape = RoundedCornerShape(18.dp),
@@ -263,6 +265,12 @@ fun ServerOverviewScreen(
                         percentageText = "$ramPercent%",
                         detailText = "Memory",
                         progress = ramPercent / 100f
+                    )
+                    ResourceProgressRow(
+                        label = "Disk",
+                        percentageText = "$diskPercent%",
+                        detailText = diskUsedText,
+                        progress = diskPercent / 100f
                     )
                 }
             }

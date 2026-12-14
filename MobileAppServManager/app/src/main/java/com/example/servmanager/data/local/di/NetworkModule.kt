@@ -1,6 +1,7 @@
 package com.example.servmanager.data.local.di
 
 import com.example.servmanager.data.remote.AuthInterceptor
+import com.example.servmanager.data.remote.TokenAuthenticator
 import com.example.servmanager.data.remote.servmanagerapi.AuthApi
 import com.example.servmanager.data.remote.servmanagerapi.CommandApi
 import com.example.servmanager.data.remote.servmanagerapi.ServerApi
@@ -32,12 +33,16 @@ object NetworkModule {
 
     @Provides
     @Singleton
-    fun provideOkHttpClient(authInterceptor: AuthInterceptor): OkHttpClient {
+    fun provideOkHttpClient(
+        authInterceptor: AuthInterceptor,
+        tokenAuthenticator: TokenAuthenticator
+    ): OkHttpClient {
         val logging = HttpLoggingInterceptor().apply {
             level = HttpLoggingInterceptor.Level.BODY
         }
         return OkHttpClient.Builder()
             .addInterceptor(authInterceptor)
+            .authenticator(tokenAuthenticator)
             .addInterceptor(logging)
             .connectTimeout(15, TimeUnit.SECONDS)
             .readTimeout(15, TimeUnit.SECONDS)

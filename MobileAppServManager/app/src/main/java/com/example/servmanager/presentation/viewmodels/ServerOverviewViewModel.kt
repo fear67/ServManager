@@ -22,9 +22,17 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
-enum class PendingPowerAction(val command: String, val title: String) {
-    REBOOT("sudo reboot", "Reboot server"),
-    POWER_OFF("sudo shutdown -h now", "Power Off server")
+enum class PendingPowerAction(val title: String) {
+    REBOOT("Reboot server"),
+    POWER_OFF("Power Off server");
+
+    fun getCommandForOs(osType: String?): String {
+        val isWin = osType.equals("Windows", ignoreCase = true)
+        return when (this) {
+            REBOOT -> if (isWin) "shutdown /r /t 0" else "sudo reboot"
+            POWER_OFF -> if (isWin) "shutdown /s /t 0" else "sudo shutdown -h now"
+        }
+    }
 }
 
 data class ServerOverviewUiState(
@@ -172,9 +180,11 @@ class ServerOverviewViewModel @Inject constructor(
                 )
             }
 
+            val commandText = action.getCommandForOs(_state.value.server?.OC_type)
+
             val result = executeTerminalCommandUseCase(
                 serverId = serverId,
-                command = action.command,
+                command = commandText,
                 isBiometricVerified = true
             )
 

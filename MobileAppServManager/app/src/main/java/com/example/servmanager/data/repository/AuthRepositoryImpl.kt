@@ -174,10 +174,9 @@ class AuthRepositoryImpl @Inject constructor(
 
     override suspend fun confirmTotpEnrollment(factorId: String, code: String): Result<Unit> = runCatching {
         val authResponse = remoteDataSource.verifyTotp(factorId, code)
-        sessionStorage.saveSession(
-            accessToken = authResponse.accessToken.orEmpty(),
-            refreshToken = authResponse.refreshToken.orEmpty(),
-            userId = authResponse.user?.id.orEmpty()
+        sessionStorage.updateTokens(
+            accessToken = authResponse.accessToken,
+            refreshToken = authResponse.refreshToken
         )
         sessionStorage.setTwoFactorVerified(true)
     }
