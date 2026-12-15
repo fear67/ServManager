@@ -72,7 +72,7 @@ dependencies {
     androidTestImplementation(libs.mockk.android) {
         exclude(group = "org.junit.jupiter")
     }
-
+    testImplementation(libs.mockk)
     implementation(libs.androidx.compose.material.icons.core)
 
     implementation(libs.androidx.room.runtime)
