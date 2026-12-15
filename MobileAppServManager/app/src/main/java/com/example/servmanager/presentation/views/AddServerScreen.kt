@@ -27,12 +27,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.example.servmanager.R
 import com.example.servmanager.domain.models.ServerGroup
 import com.example.servmanager.presentation.viewmodels.AddResourceEffect
 import com.example.servmanager.presentation.viewmodels.AddResourceIntent
@@ -79,15 +81,14 @@ fun AddServerScreen(
     if (createdServer != null) {
         val isWin = createdServer.OC_type.equals("Windows", ignoreCase = true)
         val installCommand = if (isWin) {
-            "winget install -e --id Python.Python.3.12 --accept-package-agreements --accept-source-agreements; " +
-                    "pip install requests psutil; " +
+            "mkdir C:\\ServManager 2>nul & cd /d C:\\ServManager & " +
+                    "pip install requests psutil && " +
                     "python servmanager_agent.py --id ${createdServer.id} --token ${createdServer.Token}"
         } else {
-            "sudo apt-get update && sudo apt-get install -y python3 python3-pip python3-venv && " +
-                    "python3 -m venv /opt/servmanager-venv && " +
-                    "/opt/servmanager-venv/bin/pip install requests psutil && " +
-                    "nohup /opt/servmanager-venv/bin/python3 /opt/servmanager/servmanager_agent.py " +
-                    "--id ${createdServer.id} --token ${createdServer.Token} > /var/log/servmanager.log 2>&1 &"
+            "mkdir -p ~/servmanager && cd ~/servmanager && " +
+                    "python3 -m venv venv && ./venv/bin/pip install requests psutil && " +
+                    "nohup ./venv/bin/python servmanager_agent.py " +
+                    "--id ${createdServer.id} --token ${createdServer.Token} > agent.log 2>&1 &"
         }
 
         AlertDialog(
@@ -95,14 +96,14 @@ fun AddServerScreen(
             containerColor = MaterialTheme.colorScheme.surface,
             title = {
                 Text(
-                    text = "Server registered",
+                    text = stringResource(R.string.add_server_dialog_title),
                     style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold)
                 )
             },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     Text(
-                        text = "Run this command on '${createdServer.Name}' to connect the monitoring agent:",
+                        text = stringResource(R.string.add_server_dialog_subtitle, createdServer.Name),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -127,7 +128,11 @@ fun AddServerScreen(
             },
             confirmButton = {
                 TextButton(onClick = { onIntent(AddResourceIntent.PairingDialogDoneClicked) }) {
-                    Text("Done", color = ServManagerTheme.colors.textBrand, fontWeight = FontWeight.Bold)
+                    Text(
+                        text = stringResource(R.string.action_done),
+                        color = ServManagerTheme.colors.textBrand,
+                        fontWeight = FontWeight.Bold
+                    )
                 }
             }
         )
@@ -140,7 +145,11 @@ fun AddServerScreen(
                     ErrorBanner(message = state.errorMessage)
                 }
                 DetailTopBar(
-                    title = if (isServerTab) "Add server" else "Create group",
+                    title = if (isServerTab) {
+                        stringResource(R.string.add_server_title)
+                    } else {
+                        stringResource(R.string.create_group_title)
+                    },
                     onBackClick = { onIntent(AddResourceIntent.BackClicked) },
                     onMenuClick = {}
                 )
@@ -156,9 +165,9 @@ fun AddServerScreen(
             ) {
                 PrimaryPillButton(
                     text = when {
-                        state.isSubmitting -> "Saving..."
-                        isServerTab -> "Register server"
-                        else -> "Create group"
+                        state.isSubmitting -> stringResource(R.string.status_saving)
+                        isServerTab -> stringResource(R.string.action_register_server)
+                        else -> stringResource(R.string.create_group_title)
                     },
                     leadingIcon = Icons.Outlined.Add,
                     enabled = !state.isSubmitting,
@@ -176,7 +185,6 @@ fun AddServerScreen(
                 .padding(horizontal = 20.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
-            // Переключатель режима: New server / New group
             Surface(
                 shape = RoundedCornerShape(14.dp),
                 color = ServManagerTheme.colors.bgField,
@@ -191,6 +199,10 @@ fun AddServerScreen(
                 ) {
                     AddResourceTab.entries.forEach { tab ->
                         val selected = state.selectedTab == tab
+                        val tabTitle = when (tab) {
+                            AddResourceTab.SERVER -> stringResource(R.string.tab_new_server)
+                            AddResourceTab.GROUP -> stringResource(R.string.tab_new_group)
+                        }
                         Box(
                             contentAlignment = Alignment.Center,
                             modifier = Modifier
@@ -204,7 +216,7 @@ fun AddServerScreen(
                                 .clickable { onIntent(AddResourceIntent.TabSelected(tab)) }
                         ) {
                             Text(
-                                text = tab.title,
+                                text = tabTitle,
                                 style = MaterialTheme.typography.bodySmall.copy(
                                     fontWeight = FontWeight.SemiBold
                                 ),
@@ -215,93 +227,83 @@ fun AddServerScreen(
                     }
                 }
             }
-
             if (isServerTab) {
-                // --- ФОРМА ДОБАВЛЕНИЯ СЕРВЕРА ---
                 Text(
-                    text = "Server details",
+                    text = stringResource(R.string.section_server_details),
                     style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.Bold),
                     color = MaterialTheme.colorScheme.onBackground
                 )
-
                 ServInputBox(
-                    label = "Server name",
+                    label = stringResource(R.string.label_server_name),
                     value = state.serverName,
                     onValueChange = { onIntent(AddResourceIntent.ServerNameChanged(it)) }
                 )
-
                 ServInputBox(
-                    label = "IPv4 address",
+                    label = stringResource(R.string.label_ipv4_optional),
                     value = state.serverIp,
                     onValueChange = { onIntent(AddResourceIntent.ServerIpChanged(it)) },
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Ascii)
                 )
-
                 Text(
-                    text = "Operating system",
+                    text = stringResource(R.string.section_operating_system),
                     style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.Bold),
                     color = MaterialTheme.colorScheme.onBackground
                 )
-
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
                     OsSelectCard(
-                        title = "Linux",
+                        title = stringResource(R.string.os_linux),
                         icon = Icons.Outlined.Terminal,
                         selected = state.selectedOsType == "Linux",
                         onClick = { onIntent(AddResourceIntent.OsTypeSelected("Linux")) },
                         modifier = Modifier.weight(1f)
                     )
                     OsSelectCard(
-                        title = "Windows",
+                        title = stringResource(R.string.os_windows),
                         icon = Icons.Outlined.Computer,
                         selected = state.selectedOsType == "Windows",
                         onClick = { onIntent(AddResourceIntent.OsTypeSelected("Windows")) },
                         modifier = Modifier.weight(1f)
                     )
                 }
-
                 ServInputBox(
-                    label = "OS distribution / version (optional)",
+                    label = stringResource(R.string.label_os_version_optional),
                     value = state.serverOs,
                     onValueChange = { onIntent(AddResourceIntent.ServerOsChanged(it)) }
                 )
-
-                // Выбор группы для нового сервера
                 if (state.availableGroups.isNotEmpty()) {
                     Text(
-                        text = "Assign to group (optional)",
+                        text = stringResource(R.string.section_assign_group_optional),
                         style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.Bold),
                         color = MaterialTheme.colorScheme.onBackground
                     )
-
                     LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         item {
                             SelectGroupChip(
-                                title = "No group",
+                                title = stringResource(R.string.option_no_group),
                                 selected = state.selectedGroupId == null,
                                 onClick = { onIntent(AddResourceIntent.GroupSelected(null)) }
                             )
                         }
                         items(state.availableGroups, key = { it.id }) { group ->
                             SelectGroupChip(
-                                title = group.name,selected = state.selectedGroupId == group.id,
+                                title = group.name,
+                                selected = state.selectedGroupId == group.id,
                                 onClick = { onIntent(AddResourceIntent.GroupSelected(group.id)) }
                             )
                         }
                     }
                 }
             } else {
-// --- ФОРМА СОЗДАНИЯ ГРУППЫ ---
                 Text(
-                    text = "Group details",
+                    text = stringResource(R.string.section_group_details),
                     style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.Bold),
                     color = MaterialTheme.colorScheme.onBackground
                 )
                 ServInputBox(
-                    label = "Group name",
+                    label = stringResource(R.string.label_group_name),
                     value = state.groupName,
                     onValueChange = { onIntent(AddResourceIntent.GroupNameChanged(it)) },
                     trailingIcon = {
@@ -314,7 +316,7 @@ fun AddServerScreen(
                     }
                 )
                 Text(
-                    text = "Groups help you organize servers by environment, region, or team.",
+                    text = stringResource(R.string.hint_group_description),
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -407,6 +409,7 @@ private fun SelectGroupChip(
         }
     }
 }
+
 @Preview(
     name = "AddServer - Light",
     uiMode = Configuration.UI_MODE_NIGHT_NO,

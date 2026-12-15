@@ -1,9 +1,10 @@
 package com.example.servmanager.data.local.di
 
-import com.example.servmanager.data.local.SessionStorage
+import com.example.servmanager.domain.repository.SessionStorage
 import com.example.servmanager.data.repository.AuthRepositoryImpl
 import com.example.servmanager.data.repository.CommandRepositoryImpl
 import com.example.servmanager.data.repository.ServerRepositoryImpl
+import com.example.servmanager.data.repository.SessionStorageImpl
 import com.example.servmanager.data.repository.TelemetryRepositoryImpl
 import com.example.servmanager.domain.repository.AuthRepository
 import com.example.servmanager.domain.repository.CommandRepository

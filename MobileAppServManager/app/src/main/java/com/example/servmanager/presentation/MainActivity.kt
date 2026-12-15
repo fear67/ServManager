@@ -5,7 +5,7 @@ import android.os.Bundle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.fragment.app.FragmentActivity
-import com.example.servmanager.data.local.SessionStorage
+import com.example.servmanager.domain.repository.SessionStorage
 import com.example.servmanager.presentation.navigation.MainAppScaffold
 import com.example.servmanager.presentation.navigation.Screen
 import com.example.servmanager.ui.theme.ServManagerTheme
@@ -33,5 +33,11 @@ class MainActivity : FragmentActivity() {
                 MainAppScaffold(startDestination = startRoute)
             }
         }
+    }
+
+    override fun attachBaseContext(newBase: android.content.Context) {
+        super.attachBaseContext(
+            com.example.servmanager.presentation.utils.LocaleHelper.wrapContext(newBase)
+        )
     }
 }

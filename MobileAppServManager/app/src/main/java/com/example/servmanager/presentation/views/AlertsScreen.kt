@@ -24,12 +24,14 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.example.servmanager.R
 import com.example.servmanager.domain.models.ServerEvent
 import com.example.servmanager.presentation.viewmodels.AlertFeedItem
 import com.example.servmanager.presentation.viewmodels.AlertFilter
@@ -79,7 +81,6 @@ fun AlertsScreen(
             ErrorBanner(message = state.errorMessage)
         }
 
-        // Верхняя шапка: заголовок "Alerts" и кнопка обновления
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -89,7 +90,7 @@ fun AlertsScreen(
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
             Text(
-                text = "Alerts",
+                text = stringResource(R.string.alerts_title),
                 style = MaterialTheme.typography.headlineMedium.copy(
                     fontWeight = FontWeight.Bold,
                     fontSize = 28.sp
@@ -107,7 +108,7 @@ fun AlertsScreen(
                 Box(contentAlignment = Alignment.Center) {
                     Icon(
                         imageVector = Icons.Outlined.Refresh,
-                        contentDescription = "Refresh alerts",
+                        contentDescription = stringResource(R.string.cd_refresh_alerts),
                         tint = ServManagerTheme.colors.textBrand,
                         modifier = Modifier.size(20.dp)
                     )
@@ -115,7 +116,6 @@ fun AlertsScreen(
             }
         }
 
-        // 2 плитки статистики (Active / Resolved)
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -124,13 +124,13 @@ fun AlertsScreen(
         ) {
             MetricSummaryTile(
                 count = state.activeCount.toString(),
-                label = "Active",
+                label = stringResource(R.string.status_active),
                 variant = BadgeVariant.ERROR,
                 modifier = Modifier.weight(1f)
             )
             MetricSummaryTile(
                 count = state.resolvedCount.toString(),
-                label = "Resolved",
+                label = stringResource(R.string.status_resolved),
                 variant = BadgeVariant.SUCCESS,
                 modifier = Modifier.weight(1f)
             )
@@ -138,13 +138,17 @@ fun AlertsScreen(
 
         Spacer(modifier = Modifier.height(14.dp))
 
-        // Чипы фильтрации (All / Active / Resolved)
         LazyRow(
             contentPadding = PaddingValues(horizontal = 20.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             items(AlertFilter.entries) { filter ->
                 val selected = state.selectedFilter == filter
+                val filterTitle = when (filter) {
+                    AlertFilter.ALL -> stringResource(R.string.filter_all)
+                    AlertFilter.ACTIVE -> stringResource(R.string.status_active)
+                    AlertFilter.RESOLVED -> stringResource(R.string.status_resolved)
+                }
                 Surface(
                     shape = RoundedCornerShape(12.dp),
                     color = if (selected) MaterialTheme.colorScheme.surface else ServManagerTheme.colors.bgField,
@@ -171,7 +175,7 @@ fun AlertsScreen(
                             )
                         }
                         Text(
-                            text = filter.title,
+                            text = filterTitle,
                             style = MaterialTheme.typography.labelSmall.copy(
                                 fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal
                             ),
@@ -185,7 +189,6 @@ fun AlertsScreen(
 
         Spacer(modifier = Modifier.height(16.dp))
 
-        // Заголовок списка
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -194,12 +197,12 @@ fun AlertsScreen(
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
             Text(
-                text = "Incident feed",
+                text = stringResource(R.string.section_incident_feed),
                 style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.Bold),
                 color = MaterialTheme.colorScheme.onBackground
             )
             Text(
-                text = "${state.visibleItems.size} events · UTC",
+                text = stringResource(R.string.alerts_events_count_utc, state.visibleItems.size),
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -207,7 +210,6 @@ fun AlertsScreen(
 
         Spacer(modifier = Modifier.height(10.dp))
 
-        // Лента инцидентов
         if (state.visibleItems.isEmpty() && !state.isLoading) {
             Box(
                 modifier = Modifier
@@ -216,12 +218,16 @@ fun AlertsScreen(
                 contentAlignment = Alignment.Center
             ) {
                 Text(
-                    text = "No incidents in this category",
+                    text = stringResource(R.string.alerts_empty_category),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
         } else {
+            val recentlyLabel = stringResource(R.string.time_recently)
+            val activeLabel = stringResource(R.string.status_active)
+            val resolvedLabel = stringResource(R.string.status_resolved)
+
             LazyColumn(
                 contentPadding = PaddingValues(start = 20.dp, end = 20.dp, bottom = 24.dp),
                 verticalArrangement = Arrangement.spacedBy(10.dp),
@@ -229,9 +235,8 @@ fun AlertsScreen(
             ) {
                 items(state.visibleItems, key = { it.event.id!! }) { item ->
                     val (variant, iconVector) = mapAlertVisuals(item)
-                    val timeText = formatAlertTimestamp(item.event.datetime_start)
-                    val statusLabel = item.event.status ?: if (item.isResolved) "Resolved" else "Active"
-
+                    val timeText = formatAlertTimestamp(item.event.datetime_start, recentlyLabel)
+                    val statusLabel = item.event.status ?: if (item.isResolved) resolvedLabel else activeLabel
                     Surface(
                         shape = RoundedCornerShape(18.dp),
                         color = ServManagerTheme.colors.bgField,
@@ -246,7 +251,11 @@ fun AlertsScreen(
                                 title = "${item.serverName} · ${item.event.type}",
                                 timestampAndDuration = "${item.serverIp} · $timeText",
                                 resolutionText = if (!item.event.datetime_end.isNullOrBlank()) {
-                                    "$statusLabel · Ended ${formatAlertTimestamp(item.event.datetime_end)}"
+                                    stringResource(
+                                        R.string.incident_status_ended,
+                                        statusLabel,
+                                        formatAlertTimestamp(item.event.datetime_end, recentlyLabel)
+                                    )
                                 } else {
                                     statusLabel
                                 },
@@ -278,8 +287,8 @@ private fun mapAlertVisuals(item: AlertFeedItem): Pair<BadgeVariant, ImageVector
         BadgeVariant.WARNING to Icons.Outlined.WarningAmber
     }
 }
-private fun formatAlertTimestamp(isoString: String?): String {
-    if (isoString.isNullOrBlank()) return "Recently"
+private fun formatAlertTimestamp(isoString: String?, fallback: String): String {
+    if (isoString.isNullOrBlank()) return fallback
     val datePart = isoString.substringBefore("T", missingDelimiterValue = "")
     val timePart = isoString.substringAfter("T", missingDelimiterValue = "")
     return if (datePart.isNotEmpty() && timePart.length >= 5) {
@@ -288,6 +297,7 @@ private fun formatAlertTimestamp(isoString: String?): String {
         isoString
     }
 }
+
 @Preview(
     name = "Alerts - Light",
     uiMode = Configuration.UI_MODE_NIGHT_NO,

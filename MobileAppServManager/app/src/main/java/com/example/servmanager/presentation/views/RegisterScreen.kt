@@ -22,6 +22,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalClipboardManager
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
@@ -34,6 +35,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.example.servmanager.R
 import com.example.servmanager.presentation.viewmodels.RegisterEffect
 import com.example.servmanager.presentation.viewmodels.RegisterIntent
 import com.example.servmanager.presentation.viewmodels.RegisterUiState
@@ -93,7 +95,7 @@ fun RegisterScreen(
                         tint = MaterialTheme.colorScheme.primary
                     )
                     Text(
-                        text = "Setup 2FA Authenticator",
+                        text = stringResource(R.string.register_2fa_dialog_title),
                         style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold)
                     )
                 }
@@ -101,7 +103,7 @@ fun RegisterScreen(
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     Text(
-                        text = "Add this setup key to Google Authenticator or any TOTP app, then enter the 6-digit code on the next screen.",
+                        text = stringResource(R.string.register_2fa_dialog_body),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -130,7 +132,7 @@ fun RegisterScreen(
                             )
                             Icon(
                                 imageVector = Icons.Outlined.ContentCopy,
-                                contentDescription = "Copy key",
+                                contentDescription = stringResource(R.string.cd_copy_key),
                                 tint = ServManagerTheme.colors.textBrand,
                                 modifier = Modifier.size(16.dp)
                             )
@@ -140,7 +142,11 @@ fun RegisterScreen(
             },
             confirmButton = {
                 TextButton(onClick = { onIntent(RegisterIntent.ProceedToTwoFactor) }) {
-                    Text("Continue", color = ServManagerTheme.colors.textBrand, fontWeight = FontWeight.Bold)
+                    Text(
+                        text = stringResource(R.string.action_continue),
+                        color = ServManagerTheme.colors.textBrand,
+                        fontWeight = FontWeight.Bold
+                    )
                 }
             }
         )
@@ -160,21 +166,25 @@ fun RegisterScreen(
                         tint = MaterialTheme.colorScheme.primary
                     )
                     Text(
-                        text = "Confirm your email",
+                        text = stringResource(R.string.register_confirm_email_title),
                         style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold)
                     )
                 }
             },
             text = {
                 Text(
-                    text = "We sent a confirmation link to ${state.email}. Please verify your email address and then sign in.",
+                    text = stringResource(R.string.register_confirm_email_body, state.email),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             },
             confirmButton = {
                 TextButton(onClick = { onIntent(RegisterIntent.ConfirmEmailDialogOkClicked) }) {
-                    Text("Go to Sign in", color = ServManagerTheme.colors.textBrand, fontWeight = FontWeight.Bold)
+                    Text(
+                        text = stringResource(R.string.action_go_to_sign_in),
+                        color = ServManagerTheme.colors.textBrand,
+                        fontWeight = FontWeight.Bold
+                    )
                 }
             }
         )
@@ -195,7 +205,11 @@ fun RegisterScreen(
                     .padding(horizontal = 20.dp, vertical = 16.dp)
             ) {
                 PrimaryPillButton(
-                    text = if (state.isLoading) "Creating account..." else "Create account",
+                    text = if (state.isLoading) {
+                        stringResource(R.string.status_creating_account)
+                    } else {
+                        stringResource(R.string.action_create_account)
+                    },
                     leadingIcon = Icons.AutoMirrored.Filled.ArrowForward,
                     enabled = !state.isLoading,
                     onClick = { onIntent(RegisterIntent.SubmitRegister) }
@@ -232,7 +246,7 @@ fun RegisterScreen(
                     )
                 }
                 Text(
-                    text = "ServManager",
+                    text = stringResource(R.string.app_name),
                     style = MaterialTheme.typography.titleLarge.copy(
                         fontWeight = FontWeight.Bold,
                         fontSize = 22.sp
@@ -240,33 +254,27 @@ fun RegisterScreen(
                     color = MaterialTheme.colorScheme.onBackground
                 )
             }
-
             Spacer(modifier = Modifier.height(24.dp))
-
             Text(
-                text = "GET STARTED",
+                text = stringResource(R.string.register_tagline),
                 style = MaterialTheme.typography.labelSmall.copy(
                     fontWeight = FontWeight.Bold,
                     letterSpacing = 0.8.sp
                 ),
                 color = ServManagerTheme.colors.textBrand
             )
-
             Spacer(modifier = Modifier.height(6.dp))
-
             Text(
-                text = "Create account.",
+                text = stringResource(R.string.register_title),
                 style = MaterialTheme.typography.headlineMedium.copy(
                     fontWeight = FontWeight.Bold,
                     fontSize = 28.sp
                 ),
                 color = MaterialTheme.colorScheme.onBackground
             )
-
             Spacer(modifier = Modifier.height(28.dp))
-
             ServInputBox(
-                label = "Display name / Login",
+                label = stringResource(R.string.label_display_name_login),
                 value = state.login,
                 onValueChange = { onIntent(RegisterIntent.LoginChanged(it)) },
                 trailingIcon = {
@@ -280,7 +288,7 @@ fun RegisterScreen(
             )
             Spacer(modifier = Modifier.height(12.dp))
             ServInputBox(
-                label = "Email",
+                label = stringResource(R.string.label_email),
                 value = state.email,
                 onValueChange = { onIntent(RegisterIntent.EmailChanged(it)) },
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
@@ -295,7 +303,7 @@ fun RegisterScreen(
             )
             Spacer(modifier = Modifier.height(12.dp))
             ServInputBox(
-                label = "Password (min 8 chars)",
+                label = stringResource(R.string.label_password_min8),
                 value = state.password,
                 onValueChange = { onIntent(RegisterIntent.PasswordChanged(it)) },
                 visualTransformation = if (state.isPasswordVisible) {
@@ -315,7 +323,7 @@ fun RegisterScreen(
                             } else {
                                 Icons.Outlined.VisibilityOff
                             },
-                            contentDescription = "Показать пароль",
+                            contentDescription = stringResource(R.string.cd_toggle_password),
                             tint = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.size(20.dp)
                         )
@@ -324,7 +332,7 @@ fun RegisterScreen(
             )
             Spacer(modifier = Modifier.height(12.dp))
             ServInputBox(
-                label = "Confirm password",
+                label = stringResource(R.string.label_confirm_password),
                 value = state.confirmPassword,
                 onValueChange = { onIntent(RegisterIntent.ConfirmPasswordChanged(it)) },
                 visualTransformation = if (state.isPasswordVisible) {
@@ -341,12 +349,13 @@ fun RegisterScreen(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    text = "Already have an account? ",
+                    text = stringResource(R.string.register_already_have_account),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
+                Spacer(modifier = Modifier.width(4.dp))
                 Text(
-                    text = "Sign in",
+                    text = stringResource(R.string.action_sign_in),
                     style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.Bold),
                     color = ServManagerTheme.colors.textBrand,
                     modifier = Modifier

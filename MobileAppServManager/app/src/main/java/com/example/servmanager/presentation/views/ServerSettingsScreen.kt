@@ -1,6 +1,12 @@
 package com.example.servmanager.presentation.views
 
 import android.content.res.Configuration
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.isSystemInDarkTheme
@@ -33,12 +39,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalClipboardManager
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.example.servmanager.R
 import com.example.servmanager.domain.models.Server
 import com.example.servmanager.presentation.viewmodels.ServerSettingsEffect
 import com.example.servmanager.presentation.viewmodels.ServerSettingsIntent
@@ -51,12 +59,6 @@ import com.example.servmanager.ui.theme.components.ErrorBanner
 import com.example.servmanager.ui.theme.components.PrimaryPillButton
 import com.example.servmanager.ui.theme.components.ServInputBox
 import com.example.servmanager.ui.theme.components.ServerIdentityHeader
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.core.tween
-import androidx.compose.animation.expandVertically
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.shrinkVertically
 
 @Composable
 fun ServerSettingsRoute(
@@ -92,36 +94,43 @@ fun ServerSettingsScreen(
     modifier: Modifier = Modifier
 ) {
     val server = state.server
-
     var isTokenVisible by remember { mutableStateOf(false) }
-
     val clipboard = LocalClipboardManager.current
+
     if (state.showDeleteDialog) {
+        val targetName = server?.Name ?: stringResource(R.string.fallback_this_server)
         AlertDialog(
             onDismissRequest = { onIntent(ServerSettingsIntent.DismissDeleteDialog) },
             containerColor = MaterialTheme.colorScheme.surface,
             title = {
                 Text(
-                    text = "Delete server?",
+                    text = stringResource(R.string.server_delete_dialog_title),
                     style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
                     color = MaterialTheme.colorScheme.onSurface
                 )
             },
             text = {
                 Text(
-                    text = "Are you sure you want to delete '${server?.Name ?: "this server"}'? All telemetry logs and command history will be removed.",
+                    text = stringResource(R.string.server_delete_dialog_body, targetName),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             },
             confirmButton = {
                 TextButton(onClick = { onIntent(ServerSettingsIntent.ConfirmDelete) }) {
-                    Text("Delete", color = ServManagerTheme.colors.textError, fontWeight = FontWeight.Bold)
+                    Text(
+                        text = stringResource(R.string.action_delete),
+                        color = ServManagerTheme.colors.textError,
+                        fontWeight = FontWeight.Bold
+                    )
                 }
             },
             dismissButton = {
                 TextButton(onClick = { onIntent(ServerSettingsIntent.DismissDeleteDialog) }) {
-                    Text("Cancel", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(
+                        text = stringResource(R.string.action_cancel),
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
                 }
             }
         )
@@ -135,7 +144,7 @@ fun ServerSettingsScreen(
                     ErrorBanner(message = state.errorMessage)
                 }
                 DetailTopBar(
-                    title = "Server settings",
+                    title = stringResource(R.string.tab_server_settings),
                     onBackClick = { onIntent(ServerSettingsIntent.BackClicked) },
                     onMenuClick = {}
                 )
@@ -154,9 +163,9 @@ fun ServerSettingsScreen(
                 ) {
                     PrimaryPillButton(
                         text = when {
-                            state.isSaving -> "Saving..."
-                            state.isSavedSuccess -> "Saved"
-                            else -> "Save changes"
+                            state.isSaving -> stringResource(R.string.status_saving)
+                            state.isSavedSuccess -> stringResource(R.string.status_saved)
+                            else -> stringResource(R.string.action_save_changes)
                         },
                         leadingIcon = Icons.Default.Check,
                         enabled = !state.isSaving && !state.isLoading,
@@ -179,26 +188,17 @@ fun ServerSettingsScreen(
                 .padding(horizontal = 20.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp)
         ) {
-            // 1. Шапка сервера
-            val statusText = server?.Status ?: "Online"
+            val statusText = server?.Status ?: stringResource(R.string.status_online)
             val badgeVariant = when {
-                statusText.equals("Online", ignoreCase = true) -> {
-                    BadgeVariant.SUCCESS
-                }
-                statusText.equals("Critical", ignoreCase = true) -> {
-                    BadgeVariant.ERROR
-                }
+                statusText.equals("Online", ignoreCase = true) -> BadgeVariant.SUCCESS
+                statusText.equals("Critical", ignoreCase = true) -> BadgeVariant.ERROR
                 statusText.equals("Warning", ignoreCase = true) ||
-                        statusText.equals("Alert", ignoreCase = true) -> {
-                    BadgeVariant.WARNING
-                        }
-                else -> {
-                    BadgeVariant.NEUTRAL
-                }
+                        statusText.equals("Alert", ignoreCase = true) -> BadgeVariant.WARNING
+                else -> BadgeVariant.NEUTRAL
             }
 
             ServerIdentityHeader(
-                serverName = server?.Name ?: "Loading...",
+                serverName = server?.Name ?: stringResource(R.string.status_loading),
                 subtitle = if (server != null) "${server.IP} · ${server.OC_type}" else "",
                 statusText = statusText,
                 statusVariant = badgeVariant,
@@ -211,6 +211,7 @@ fun ServerSettingsScreen(
                     )
                 }
             )
+
             AnimatedVisibility(
                 visible = server != null,
                 enter = expandVertically(animationSpec = tween(350)) + fadeIn(animationSpec = tween(350)),
@@ -228,7 +229,6 @@ fun ServerSettingsScreen(
                                 "nohup ./venv/bin/python servmanager_agent.py " +
                                 "--id ${server.id} --token ${server.Token} > agent.log 2>&1 &"
                     }
-
                     Surface(
                         shape = RoundedCornerShape(18.dp),
                         color = ServManagerTheme.colors.bgField,
@@ -255,12 +255,11 @@ fun ServerSettingsScreen(
                                         modifier = Modifier.size(18.dp)
                                     )
                                     Text(
-                                        text = "Agent pairing",
+                                        text = stringResource(R.string.server_settings_agent_pairing),
                                         style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.Bold),
                                         color = MaterialTheme.colorScheme.onSurface
                                     )
                                 }
-
                                 Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                                     IconButton(
                                         onClick = { isTokenVisible = !isTokenVisible },
@@ -272,7 +271,7 @@ fun ServerSettingsScreen(
                                             } else {
                                                 Icons.Outlined.Visibility
                                             },
-                                            contentDescription = "Toggle token",
+                                            contentDescription = stringResource(R.string.cd_toggle_token),
                                             tint = MaterialTheme.colorScheme.onSurfaceVariant,
                                             modifier = Modifier.size(16.dp)
                                         )
@@ -285,16 +284,19 @@ fun ServerSettingsScreen(
                                     ) {
                                         Icon(
                                             imageVector = Icons.Outlined.ContentCopy,
-                                            contentDescription = "Copy token",
+                                            contentDescription = stringResource(R.string.cd_copy_token),
                                             tint = ServManagerTheme.colors.textBrand,
                                             modifier = Modifier.size(16.dp)
                                         )
                                     }
                                 }
                             }
-
                             Text(
-                                text = if (isTokenVisible) "Token: ${server.Token}" else "Token: ••••••••••••••••••••••••",
+                                text = if (isTokenVisible) {
+                                    stringResource(R.string.server_token_revealed, server.Token)
+                                } else {
+                                    stringResource(R.string.server_token_masked)
+                                },
                                 style = MaterialTheme.typography.labelSmall.copy(
                                     fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace
                                 ),
@@ -302,7 +304,6 @@ fun ServerSettingsScreen(
                                 maxLines = 1,
                                 overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
                             )
-
                             Surface(
                                 shape = RoundedCornerShape(10.dp),
                                 color = MaterialTheme.colorScheme.surface,
@@ -333,7 +334,7 @@ fun ServerSettingsScreen(
                                     Spacer(modifier = Modifier.width(8.dp))
                                     Icon(
                                         imageVector = Icons.Outlined.ContentCopy,
-                                        contentDescription = "Copy install command",
+                                        contentDescription = stringResource(R.string.cd_copy_install_command),
                                         tint = ServManagerTheme.colors.textBrand,
                                         modifier = Modifier.size(16.dp)
                                     )
@@ -346,7 +347,7 @@ fun ServerSettingsScreen(
             if (state.groups.isNotEmpty()) {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(
-                        text = "Assign to group",
+                        text = stringResource(R.string.section_assign_group),
                         style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.Bold),
                         color = MaterialTheme.colorScheme.onBackground
                     )
@@ -381,52 +382,44 @@ fun ServerSettingsScreen(
                     }
                 }
             }
-            // 2. Заголовок секции порогов
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Text(
-                    text = "Monitoring thresholds",
+                    text = stringResource(R.string.section_monitoring_thresholds),
                     style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.Bold),
                     color = MaterialTheme.colorScheme.onBackground
                 )
                 Text(
-                    text = "Create an incident when a limit is exceeded.",
+                    text = stringResource(R.string.subtitle_monitoring_thresholds),
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
-
-            // 3. Поля ввода порогов
             ServInputBox(
-                label = "CPU threshold",
+                label = stringResource(R.string.label_cpu_threshold),
                 value = state.cpuThreshold,
                 onValueChange = { onIntent(ServerSettingsIntent.CpuChanged(it)) },
-                trailingText = "% utilization",
+                trailingText = stringResource(R.string.suffix_utilization),
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number)
             )
-
             ServInputBox(
-                label = "RAM threshold",
+                label = stringResource(R.string.label_ram_threshold),
                 value = state.ramThreshold,
                 onValueChange = { onIntent(ServerSettingsIntent.RamChanged(it)) },
-                trailingText = "% utilization",
+                trailingText = stringResource(R.string.suffix_utilization),
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number)
             )
-
             ServInputBox(
-                label = "Heartbeat timeout",
+                label = stringResource(R.string.label_heartbeat_timeout),
                 value = state.heartbeatTimeout,
                 onValueChange = { onIntent(ServerSettingsIntent.HeartbeatChanged(it)) },
-                trailingText = "seconds",
+                trailingText = stringResource(R.string.suffix_seconds),
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number)
             )
-
             Text(
-                text = "CPU & RAM: 1–100% · Heartbeat: 15–300 seconds",
+                text = stringResource(R.string.hint_thresholds_range),
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
-
-            // 4. Карточка Maintenance mode
             Surface(
                 shape = RoundedCornerShape(18.dp),
                 color = ServManagerTheme.colors.bgField,
@@ -453,7 +446,7 @@ fun ServerSettingsScreen(
                                 modifier = Modifier.size(18.dp)
                             )
                             Text(
-                                text = "Maintenance mode",
+                                text = stringResource(R.string.label_maintenance_mode),
                                 style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.Bold),
                                 color = MaterialTheme.colorScheme.onSurface
                             )
@@ -469,9 +462,9 @@ fun ServerSettingsScreen(
                     }
                     Text(
                         text = if (state.maintenanceMode) {
-                            "On · Alerts are paused during planned work. Monitoring continues."
+                            stringResource(R.string.maintenance_on_description)
                         } else {
-                            "Off · Alerts are active. Enable to pause alerts during planned work. Monitoring continues."
+                            stringResource(R.string.maintenance_off_description)
                         },
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -479,7 +472,6 @@ fun ServerSettingsScreen(
                 }
             }
             Spacer(modifier = Modifier.height(12.dp))
-
             Surface(
                 onClick = { onIntent(ServerSettingsIntent.DeleteClicked) },
                 enabled = !state.isDeleting,
@@ -496,14 +488,18 @@ fun ServerSettingsScreen(
                     horizontalArrangement = Arrangement.Center
                 ) {
                     Icon(
-                        imageVector = androidx.compose.material.icons.Icons.Outlined.DeleteOutline,
+                        imageVector = Icons.Outlined.DeleteOutline,
                         contentDescription = null,
                         tint = ServManagerTheme.colors.textError,
                         modifier = Modifier.size(18.dp)
                     )
                     Spacer(modifier = Modifier.width(8.dp))
                     Text(
-                        text = if (state.isDeleting) "Deleting server..." else "Delete server",
+                        text = if (state.isDeleting) {
+                            stringResource(R.string.status_deleting_server)
+                        } else {
+                            stringResource(R.string.action_delete_server)
+                        },
                         style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.Bold),
                         color = ServManagerTheme.colors.textError
                     )
@@ -532,21 +528,21 @@ private fun SettingsDetailBottomBar(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 SettingsTabItem(
-                    title = "Overview",
+                    title = stringResource(R.string.tab_overview),
                     icon = Icons.Outlined.ShowChart,
                     selected = false,
                     onClick = onOverviewClick,
                     modifier = Modifier.weight(1f)
                 )
                 SettingsTabItem(
-                    title = "Terminal",
+                    title = stringResource(R.string.tab_terminal),
                     icon = Icons.Outlined.Terminal,
                     selected = false,
                     onClick = onTerminalClick,
                     modifier = Modifier.weight(1f)
                 )
                 SettingsTabItem(
-                    title = "Server settings",
+                    title = stringResource(R.string.tab_server_settings),
                     icon = Icons.Outlined.Tune,
                     selected = true,
                     onClick = {},
@@ -583,6 +579,7 @@ private fun SettingsTabItem(
         )
     }
 }
+
 @Preview(
     name = "ServerSettings - Light",
     uiMode = Configuration.UI_MODE_NIGHT_NO,

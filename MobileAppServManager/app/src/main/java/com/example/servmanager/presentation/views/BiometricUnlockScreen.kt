@@ -16,9 +16,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.servmanager.R
 import com.example.servmanager.presentation.utils.BiometricHelper
 import com.example.servmanager.ui.theme.ServManagerTheme
 import com.example.servmanager.ui.theme.components.ErrorBanner
@@ -41,7 +43,6 @@ fun BiometricUnlockScreen(
                 onError = { msg -> errorMessage = msg }
             )
         } else {
-            // Если на устройстве/эмуляторе не настроен отпечаток — пропускаем сразу
             onUnlocked()
         }
     }
@@ -83,7 +84,7 @@ fun BiometricUnlockScreen(
         Spacer(modifier = Modifier.height(20.dp))
 
         Text(
-            text = "ServManager Locked",
+            text = stringResource(R.string.biometric_lock_title),
             style = MaterialTheme.typography.headlineSmall.copy(
                 fontWeight = FontWeight.Bold,
                 fontSize = 24.sp
@@ -94,7 +95,7 @@ fun BiometricUnlockScreen(
         Spacer(modifier = Modifier.height(8.dp))
 
         Text(
-            text = "Подтвердите вход с помощью биометрии",
+            text = stringResource(R.string.biometric_lock_subtitle),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
@@ -103,7 +104,7 @@ fun BiometricUnlockScreen(
 
         Icon(
             imageVector = Icons.Outlined.Fingerprint,
-            contentDescription = "Fingerprint",
+            contentDescription = stringResource(R.string.cd_fingerprint),
             tint = MaterialTheme.colorScheme.primary,
             modifier = Modifier
                 .size(72.dp)
@@ -115,7 +116,7 @@ fun BiometricUnlockScreen(
         Spacer(modifier = Modifier.weight(1f))
 
         PrimaryPillButton(
-            text = "Unlock with Biometrics",
+            text = stringResource(R.string.action_unlock_biometrics),
             leadingIcon = Icons.Outlined.Fingerprint,
             onClick = { triggerBiometric() }
         )
@@ -123,7 +124,7 @@ fun BiometricUnlockScreen(
         Spacer(modifier = Modifier.height(14.dp))
 
         Text(
-            text = "Войти по логину и паролю",
+            text = stringResource(R.string.action_login_with_password),
             style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.SemiBold),
             color = ServManagerTheme.colors.textBrand,
             modifier = Modifier

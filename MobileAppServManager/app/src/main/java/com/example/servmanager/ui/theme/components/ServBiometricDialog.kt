@@ -20,9 +20,11 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
+import com.example.servmanager.R
 import com.example.servmanager.ui.theme.ServManagerTheme
 
 @Composable
@@ -30,8 +32,8 @@ fun ServBiometricDialog(
     onAllowClick: () -> Unit,
     onDenyClick: () -> Unit,
     icon: @Composable () -> Unit,
-    title: String = "ServManager",
-    message: String = "Allow ServManager to use Biometrics for secure command authorization?"
+    title: String = stringResource(R.string.app_name),
+    message: String = stringResource(R.string.biometric_default_message)
 ) {
     Dialog(onDismissRequest = onDenyClick) {
         Surface(
@@ -65,7 +67,7 @@ fun ServBiometricDialog(
                 ) {
                     TextButton(onClick = onDenyClick) {
                         Text(
-                            text = "Deny",
+                            text = stringResource(R.string.action_deny),
                             style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.SemiBold),
                             color = MaterialTheme.colorScheme.primary
                         )
@@ -81,7 +83,7 @@ fun ServBiometricDialog(
                         contentPadding = PaddingValues(horizontal = 24.dp, vertical = 10.dp)
                     ) {
                         Text(
-                            text = "Allow",
+                            text = stringResource(R.string.action_allow),
                             style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.SemiBold)
                         )
                     }

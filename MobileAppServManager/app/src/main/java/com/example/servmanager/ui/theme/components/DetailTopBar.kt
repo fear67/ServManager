@@ -13,6 +13,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -21,10 +22,12 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.servmanager.ui.theme.ServManagerTheme
+import com.example.servmanager.R
 
 
 // 5. ВЕРХНИЙ БАР ДЕТАЛЬНЫХ ЭКРАНОВ (Server overview, Terminal queue, Server settings)
@@ -54,7 +57,7 @@ fun DetailTopBar(
                     IconButton(onClick = onBackClick, modifier = Modifier.size(36.dp)) {
                         Icon(
                             imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = "Назад",
+                            contentDescription = stringResource(R.string.cd_back),
                             tint = MaterialTheme.colorScheme.onBackground
                         )
                     }
@@ -73,14 +76,14 @@ fun DetailTopBar(
                     Box(contentAlignment = Alignment.Center) {
                         Icon(
                             imageVector = Icons.Default.MoreVert,
-                            contentDescription = "Меню",
+                            contentDescription = stringResource(R.string.cd_menu),
                             tint = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.size(20.dp)
                         )
                     }
                 }
             }
-            androidx.compose.material3.HorizontalDivider(
+            HorizontalDivider(
                 thickness = 1.dp,
                 color = ServManagerTheme.colors.borderCard
             )

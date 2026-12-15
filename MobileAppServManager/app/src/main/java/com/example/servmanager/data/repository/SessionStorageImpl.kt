@@ -1,7 +1,7 @@
-package com.example.servmanager.data.local.di
+package com.example.servmanager.data.repository
 
 import android.content.Context
-import com.example.servmanager.data.local.SessionStorage
+import com.example.servmanager.domain.repository.SessionStorage
 import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -60,6 +60,7 @@ class SessionStorageImpl @Inject constructor(
         const val KEY_USER_ID = "user_id"
         const val KEY_2FA_VERIFIED = "two_factor_verified"
         const val KEY_TOTP_ENABLED_CACHED = "totp_enabled_cached"
+        const val KEY_APP_LANGUAGE = "app_language"
     }
 
     override fun setTotpEnabledCached(enabled: Boolean) {
@@ -68,5 +69,13 @@ class SessionStorageImpl @Inject constructor(
 
     override fun isTotpEnabledCached(): Boolean {
         return prefs.getBoolean(KEY_TOTP_ENABLED_CACHED, false)
+    }
+
+    override fun setAppLanguage(langCode: String) {
+        prefs.edit().putString(KEY_APP_LANGUAGE, langCode).apply()
+    }
+
+    override fun getAppLanguage(): String {
+        return prefs.getString(KEY_APP_LANGUAGE, "system") ?: "system"
     }
 }

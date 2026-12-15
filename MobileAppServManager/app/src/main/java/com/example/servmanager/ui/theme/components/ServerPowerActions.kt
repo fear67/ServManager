@@ -15,8 +15,10 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.example.servmanager.R
 import com.example.servmanager.ui.theme.ServManagerTheme
 
 @Composable
@@ -32,7 +34,6 @@ fun ServerPowerActions(
         modifier = modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        // Кнопка Reboot
         Surface(
             onClick = onRebootClick,
             enabled = enabled,
@@ -51,14 +52,13 @@ fun ServerPowerActions(
                 rebootIcon()
                 Spacer(modifier = Modifier.width(8.dp))
                 Text(
-                    text = "Reboot",
+                    text = stringResource(R.string.action_reboot),
                     style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.SemiBold),
                     color = ServManagerTheme.colors.textBrand
                 )
             }
         }
 
-        // Кнопка Power Off
         Surface(
             onClick = onPowerOffClick,
             enabled = enabled,
@@ -77,7 +77,7 @@ fun ServerPowerActions(
                 powerOffIcon()
                 Spacer(modifier = Modifier.width(8.dp))
                 Text(
-                    text = "Power Off",
+                    text = stringResource(R.string.action_power_off),
                     style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.SemiBold),
                     color = ServManagerTheme.colors.textError
                 )

@@ -1,11 +1,9 @@
 package com.example.servmanager.presentation.views
 
 import android.content.Intent
-import android.content.res.Configuration
 import android.net.Uri
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -25,13 +23,14 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.example.servmanager.R
 import com.example.servmanager.presentation.viewmodels.TwoFactorEffect
 import com.example.servmanager.presentation.viewmodels.TwoFactorIntent
 import com.example.servmanager.presentation.viewmodels.TwoFactorUiState
@@ -89,7 +88,11 @@ fun TwoFactorScreen(
                     .padding(horizontal = 20.dp, vertical = 16.dp)
             ) {
                 PrimaryPillButton(
-                    text = if (state.isLoading) "Verifying..." else "Login",
+                    text = if (state.isLoading) {
+                        stringResource(R.string.status_verifying)
+                    } else {
+                        stringResource(R.string.action_login)
+                    },
                     leadingIcon = Icons.AutoMirrored.Filled.ArrowForward,
                     enabled = !state.isLoading && state.code.length == 6,
                     onClick = { onIntent(TwoFactorIntent.SubmitCode) }
@@ -107,7 +110,6 @@ fun TwoFactorScreen(
         ) {
             Spacer(modifier = Modifier.height(28.dp))
 
-            // Логотип + название приложения
             Row(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(12.dp)
@@ -127,7 +129,7 @@ fun TwoFactorScreen(
                     )
                 }
                 Text(
-                    text = "ServManager",
+                    text = stringResource(R.string.app_name),
                     style = MaterialTheme.typography.titleLarge.copy(
                         fontWeight = FontWeight.Bold,
                         fontSize = 22.sp
@@ -139,7 +141,7 @@ fun TwoFactorScreen(
             Spacer(modifier = Modifier.height(28.dp))
 
             Text(
-                text = "YOUR INFRASTRUCTURE, IN CONTROL",
+                text = stringResource(R.string.login_tagline),
                 style = MaterialTheme.typography.labelSmall.copy(
                     fontWeight = FontWeight.Bold,
                     letterSpacing = 0.8.sp
@@ -150,7 +152,7 @@ fun TwoFactorScreen(
             Spacer(modifier = Modifier.height(8.dp))
 
             Text(
-                text = "Welcome back.",
+                text = stringResource(R.string.login_welcome_title),
                 style = MaterialTheme.typography.headlineMedium.copy(
                     fontWeight = FontWeight.Bold,
                     fontSize = 30.sp
@@ -160,7 +162,6 @@ fun TwoFactorScreen(
 
             Spacer(modifier = Modifier.height(36.dp))
 
-            // Если это первый вход — показываем привязку аутентификатора
             if (state.isEnrollmentMode && state.totpSecret.isNotBlank()) {
                 Surface(
                     shape = RoundedCornerShape(18.dp),
@@ -173,12 +174,12 @@ fun TwoFactorScreen(
                         verticalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
                         Text(
-                            text = "Setup Authenticator",
+                            text = stringResource(R.string.twofa_setup_title),
                             style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.Bold),
                             color = MaterialTheme.colorScheme.onSurface
                         )
                         Text(
-                            text = "Add this key to Google Authenticator or Yandex Key, then enter the 6-digit code below:",
+                            text = stringResource(R.string.twofa_setup_body),
                             style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -207,7 +208,7 @@ fun TwoFactorScreen(
                                 },
                                 modifier = Modifier.fillMaxWidth()
                             ) {
-                                Text("Open Authenticator App")
+                                Text(stringResource(R.string.action_open_authenticator))
                             }
                         }
                     }
@@ -216,7 +217,6 @@ fun TwoFactorScreen(
                 Spacer(modifier = Modifier.height(16.dp))
             }
 
-            // Карточка с заголовком 2FA и 6 ячейками ввода
             Surface(
                 shape = RoundedCornerShape(18.dp),
                 color = MaterialTheme.colorScheme.surface,
@@ -237,7 +237,8 @@ fun TwoFactorScreen(
                             modifier = Modifier.size(18.dp)
                         )
                         Text(
-                            text = "Two-factor authentication",style = MaterialTheme.typography.bodySmall.copy(
+                            text = stringResource(R.string.settings_2fa_title),
+                            style = MaterialTheme.typography.bodySmall.copy(
                                 fontWeight = FontWeight.Bold
                             ),
                             color = MaterialTheme.colorScheme.onSurface
@@ -245,7 +246,7 @@ fun TwoFactorScreen(
                     }
                     Spacer(modifier = Modifier.height(6.dp))
                     Text(
-                        text = "Enter the 6-digit code from your authenticator.",
+                        text = stringResource(R.string.twofa_enter_code_hint),
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )

@@ -1,6 +1,5 @@
 package com.example.servmanager.presentation.views
 
-
 import android.content.res.Configuration
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
@@ -22,12 +21,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.example.servmanager.R
 import com.example.servmanager.domain.models.Server
 import com.example.servmanager.domain.models.ServerEvent
 import com.example.servmanager.domain.models.ServerLog
@@ -72,13 +73,17 @@ fun ServerOverviewScreen(
 ) {
     val server = state.server
     val log = state.latestLog
-
     val context = LocalContext.current
 
     if (state.pendingPowerAction != null) {
+        val powerTitle = state.pendingPowerAction.title
+        val powerCommand = state.pendingPowerAction.getCommandForOs(server?.OC_type)
+        val serverName = server?.Name ?: stringResource(R.string.fallback_server_name)
+        val biometricPromptSubtitle = stringResource(R.string.biometric_power_prompt_subtitle)
+
         ServBiometricDialog(
-            title = "Confirm ${state.pendingPowerAction.title}",
-            message = "Allow ServManager to execute '${state.pendingPowerAction.getCommandForOs(server?.OC_type)}' on ${server?.Name ?: "server"}?",
+            title = stringResource(R.string.biometric_power_dialog_title, powerTitle),
+            message = stringResource(R.string.biometric_power_dialog_message, powerCommand, serverName),
             icon = {
                 Icon(
                     imageVector = Icons.Outlined.Fingerprint,
@@ -90,8 +95,8 @@ fun ServerOverviewScreen(
                 if (BiometricHelper.canAuthenticate(context)) {
                     BiometricHelper.showPrompt(
                         context = context,
-                        title = state.pendingPowerAction.title,
-                        subtitle = "Подтвердите выполнение команды отпечатком пальца",
+                        title = powerTitle,
+                        subtitle = biometricPromptSubtitle,
                         onSuccess = { onIntent(ServerOverviewIntent.ConfirmBiometricAction) },
                         onError = { onIntent(ServerOverviewIntent.DismissBiometricDialog) }
                     )
@@ -111,7 +116,7 @@ fun ServerOverviewScreen(
                     ErrorBanner(message = state.bannerMessage)
                 }
                 DetailTopBar(
-                    title = "Server overview",
+                    title = stringResource(R.string.overview_title),
                     onBackClick = { onIntent(ServerOverviewIntent.BackClicked) },
                     onMenuClick = { onIntent(ServerOverviewIntent.OpenSettingsClicked) }
                 )
@@ -135,8 +140,7 @@ fun ServerOverviewScreen(
                 .padding(horizontal = 20.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
-            // 1. Шапка сервера (имя, IP, статус)
-            val statusText = server?.Status ?: "Offline"
+            val statusText = server?.Status ?: stringResource(R.string.status_offline)
             val badgeVariant = when {
                 statusText.equals("Online", ignoreCase = true) -> BadgeVariant.SUCCESS
                 statusText.equals("Critical", ignoreCase = true) -> BadgeVariant.ERROR
@@ -146,7 +150,7 @@ fun ServerOverviewScreen(
             }
 
             ServerIdentityHeader(
-                serverName = server?.Name ?: "Loading...",
+                serverName = server?.Name ?: stringResource(R.string.status_loading),
                 subtitle = if (server != null) "${server.IP} · ${server.OC_type}" else "",
                 statusText = statusText,
                 statusVariant = badgeVariant,
@@ -160,7 +164,6 @@ fun ServerOverviewScreen(
                 }
             )
 
-            // 2. Карточка UPTIME и версии ОС
             Surface(
                 shape = RoundedCornerShape(18.dp),
                 color = MaterialTheme.colorScheme.surface,
@@ -176,7 +179,7 @@ fun ServerOverviewScreen(
                 ) {
                     Column {
                         Text(
-                            text = "UPTIME",
+                            text = stringResource(R.string.overview_uptime_label),
                             style = MaterialTheme.typography.labelSmall.copy(
                                 fontWeight = FontWeight.Bold,
                                 letterSpacing = 0.8.sp
@@ -204,7 +207,7 @@ fun ServerOverviewScreen(
                         )
                         Spacer(modifier = Modifier.height(6.dp))
                         Text(
-                            text = server?.OC?.ifBlank { server.OC_type } ?: "Linux",
+                            text = server?.OC?.ifBlank { server.OC_type } ?: stringResource(R.string.os_linux),
                             style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -212,12 +215,14 @@ fun ServerOverviewScreen(
                 }
             }
 
-            // 3. Карточка Live utilization (CPU / RAM)
             val cpuPercent = (log?.CPU_usage ?: 0).toInt().coerceIn(0, 100)
             val ramPercent = (log?.RAM_usage ?: 0).toInt().coerceIn(0, 100)
             val diskPercent = (log?.Disk_usage_percantage ?: 0).toInt().coerceIn(0, 100)
-            val diskUsedText = if (log?.Disk_usage != null) "${log.Disk_usage} GB used" else "Storage"
-
+            val diskUsedText = if (log?.Disk_usage != null) {
+                stringResource(R.string.overview_disk_used_gb, log.Disk_usage)
+            } else {
+                stringResource(R.string.overview_disk_storage)
+            }
             Surface(
                 shape = RoundedCornerShape(18.dp),
                 color = ServManagerTheme.colors.bgField,
@@ -234,7 +239,7 @@ fun ServerOverviewScreen(
                         horizontalArrangement = Arrangement.SpaceBetween
                     ) {
                         Text(
-                            text = "Live utilization",
+                            text = stringResource(R.string.overview_live_utilization),
                             style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.Bold),
                             color = MaterialTheme.colorScheme.onSurface
                         )
@@ -249,33 +254,32 @@ fun ServerOverviewScreen(
                                     .background(ServManagerTheme.colors.textSuccess)
                             )
                             Text(
-                                text = "Live · every 15s",
+                                text = stringResource(R.string.overview_live_interval),
                                 style = MaterialTheme.typography.labelSmall,
                                 color = ServManagerTheme.colors.textSuccess
                             )
                         }
                     }
                     ResourceProgressRow(
-                        label = "CPU",
+                        label = stringResource(R.string.metric_cpu),
                         percentageText = "$cpuPercent%",
-                        detailText = "Load",
+                        detailText = stringResource(R.string.metric_cpu_detail),
                         progress = cpuPercent / 100f
                     )
                     ResourceProgressRow(
-                        label = "RAM",
+                        label = stringResource(R.string.metric_ram),
                         percentageText = "$ramPercent%",
-                        detailText = "Memory",
+                        detailText = stringResource(R.string.metric_ram_detail),
                         progress = ramPercent / 100f
                     )
                     ResourceProgressRow(
-                        label = "Disk",
+                        label = stringResource(R.string.metric_disk),
                         percentageText = "$diskPercent%",
                         detailText = diskUsedText,
                         progress = diskPercent / 100f
                     )
                 }
             }
-// 4. Кнопки питания (Reboot / Power Off)
             ServerPowerActions(
                 enabled = !state.isActionLoading,
                 onRebootClick = { onIntent(ServerOverviewIntent.RebootClicked) },
@@ -297,19 +301,18 @@ fun ServerOverviewScreen(
                     )
                 }
             )
-// 5. История инцидентов (Incident history)
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
                 Text(
-                    text = "Incident history",
+                    text = stringResource(R.string.overview_incident_history),
                     style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.Bold),
                     color = MaterialTheme.colorScheme.onBackground
                 )
                 Text(
-                    text = "All times UTC",
+                    text = stringResource(R.string.overview_all_times_utc),
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -322,19 +325,27 @@ fun ServerOverviewScreen(
             ) {
                 if (state.events.isEmpty()) {
                     Text(
-                        text = "No incidents recorded",
+                        text = stringResource(R.string.overview_no_incidents),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.padding(16.dp)
                     )
                 } else {
+                    val recentlyLabel = stringResource(R.string.time_recently)
+                    val activeLabel = stringResource(R.string.status_active)
                     Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp)) {
                         state.events.forEachIndexed { index, event ->
                             val (variant, iconVector) = mapEventVisuals(event)
+                            val statusTextEvent = event.status ?: activeLabel
+                            val resolution = if (!event.datetime_end.isNullOrBlank()) {
+                                stringResource(R.string.incident_status_ended, statusTextEvent, event.datetime_end)
+                            } else {
+                                statusTextEvent
+                            }
                             IncidentHistoryRow(
                                 title = event.type,
-                                timestampAndDuration = event.datetime_start ?: "Recently",
-                                resolutionText = buildResolutionText(event),
+                                timestampAndDuration = event.datetime_start ?: recentlyLabel,
+                                resolutionText = resolution,
                                 variant = variant,
                                 icon = { tint ->
                                     Icon(
@@ -381,21 +392,21 @@ private fun ServerDetailBottomBar(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 DetailTabItem(
-                    title = "Overview",
+                    title = stringResource(R.string.tab_overview),
                     icon = Icons.Outlined.ShowChart,
                     selected = selectedTab == 0,
                     onClick = onOverviewClick,
                     modifier = Modifier.weight(1f)
                 )
                 DetailTabItem(
-                    title = "Terminal",
+                    title = stringResource(R.string.tab_terminal),
                     icon = Icons.Outlined.Terminal,
                     selected = selectedTab == 1,
                     onClick = onTerminalClick,
                     modifier = Modifier.weight(1f)
                 )
                 DetailTabItem(
-                    title = "Server settings",
+                    title = stringResource(R.string.tab_server_settings),
                     icon = Icons.Outlined.Tune,
                     selected = selectedTab == 2,
                     onClick = onSettingsClick,
@@ -445,7 +456,6 @@ private fun mapEventVisuals(event: ServerEvent): Pair<BadgeVariant, ImageVector>
     if (isResolved) {
         return BadgeVariant.SUCCESS to Icons.Outlined.CheckCircleOutline
     }
-
     val typeLower = event.type.lowercase()
     return when {
         typeLower.contains("heartbeat") || typeLower.contains("offline") ->
@@ -455,14 +465,6 @@ private fun mapEventVisuals(event: ServerEvent): Pair<BadgeVariant, ImageVector>
             BadgeVariant.WARNING to Icons.Outlined.WarningAmber
         else ->
             BadgeVariant.INFO to Icons.Outlined.Info
-    }
-}
-private fun buildResolutionText(event: ServerEvent): String {
-    val statusText = event.status ?: "Active"
-    return if (!event.datetime_end.isNullOrBlank()) {
-        "$statusText · Ended ${event.datetime_end}"
-    } else {
-        statusText
     }
 }
 

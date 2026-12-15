@@ -22,6 +22,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
@@ -31,6 +32,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.example.servmanager.R
 import com.example.servmanager.presentation.viewmodels.LoginEffect
 import com.example.servmanager.presentation.viewmodels.LoginIntent
 import com.example.servmanager.presentation.viewmodels.LoginUiState
@@ -57,7 +59,6 @@ fun LoginRoute(
                 LoginEffect.NavigateToServers -> onNavigateToServers()
                 LoginEffect.NavigateToForgotPassword -> onNavigateToForgotPassword()
                 LoginEffect.NavigateToRegister -> onNavigateToRegister()
-
             }
         }
     }
@@ -90,7 +91,11 @@ fun LoginScreen(
                     .padding(horizontal = 20.dp, vertical = 16.dp)
             ) {
                 PrimaryPillButton(
-                    text = if (state.isLoading) "Signing in..." else "Login",
+                    text = if (state.isLoading) {
+                        stringResource(R.string.status_signing_in)
+                    } else {
+                        stringResource(R.string.action_login)
+                    },
                     leadingIcon = Icons.AutoMirrored.Filled.ArrowForward,
                     enabled = !state.isLoading,
                     onClick = { onIntent(LoginIntent.SubmitLogin) }
@@ -108,7 +113,6 @@ fun LoginScreen(
         ) {
             Spacer(modifier = Modifier.height(28.dp))
 
-            // Логотип + название приложения
             Row(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(12.dp)
@@ -128,7 +132,7 @@ fun LoginScreen(
                     )
                 }
                 Text(
-                    text = "ServManager",
+                    text = stringResource(R.string.app_name),
                     style = MaterialTheme.typography.titleLarge.copy(
                         fontWeight = FontWeight.Bold,
                         fontSize = 22.sp
@@ -139,9 +143,8 @@ fun LoginScreen(
 
             Spacer(modifier = Modifier.height(28.dp))
 
-            // Подзаголовок-слоган и заголовок экрана
             Text(
-                text = "YOUR INFRASTRUCTURE, IN CONTROL",
+                text = stringResource(R.string.login_tagline),
                 style = MaterialTheme.typography.labelSmall.copy(
                     fontWeight = FontWeight.Bold,
                     letterSpacing = 0.8.sp
@@ -152,7 +155,7 @@ fun LoginScreen(
             Spacer(modifier = Modifier.height(8.dp))
 
             Text(
-                text = "Welcome back.",
+                text = stringResource(R.string.login_welcome_title),
                 style = MaterialTheme.typography.headlineMedium.copy(
                     fontWeight = FontWeight.Bold,
                     fontSize = 30.sp
@@ -162,9 +165,8 @@ fun LoginScreen(
 
             Spacer(modifier = Modifier.height(44.dp))
 
-            // Поле Email
             ServInputBox(
-                label = "Email",
+                label = stringResource(R.string.label_email),
                 value = state.email,
                 onValueChange = { onIntent(LoginIntent.EmailChanged(it)) },
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
@@ -180,9 +182,8 @@ fun LoginScreen(
 
             Spacer(modifier = Modifier.height(14.dp))
 
-            // Поле Password
             ServInputBox(
-                label = "Password",
+                label = stringResource(R.string.label_password),
                 value = state.password,
                 onValueChange = { onIntent(LoginIntent.PasswordChanged(it)) },
                 visualTransformation = if (state.isPasswordVisible) {
@@ -202,7 +203,7 @@ fun LoginScreen(
                             } else {
                                 Icons.Outlined.VisibilityOff
                             },
-                            contentDescription = "Показать пароль",
+                            contentDescription = stringResource(R.string.cd_toggle_password),
                             tint = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.size(20.dp)
                         )
@@ -212,13 +213,12 @@ fun LoginScreen(
 
             Spacer(modifier = Modifier.height(14.dp))
 
-            // Ссылка Forgot password?
             Box(
                 modifier = Modifier.fillMaxWidth(),
                 contentAlignment = Alignment.CenterEnd
             ) {
                 Text(
-                    text = "Forgot password?",
+                    text = stringResource(R.string.action_forgot_password),
                     style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.SemiBold),
                     color = ServManagerTheme.colors.textBrand,
                     modifier = Modifier
@@ -236,13 +236,13 @@ fun LoginScreen(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    text = "Don't have an account? ",
+                    text = stringResource(R.string.login_no_account),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
+                Spacer(modifier = Modifier.width(4.dp))
                 Text(
-                    text = "Create account",
-                    style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.Bold),
+                    text = stringResource(R.string.action_create_account),style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.Bold),
                     color = ServManagerTheme.colors.textBrand,
                     modifier = Modifier
                         .clip(RoundedCornerShape(6.dp))

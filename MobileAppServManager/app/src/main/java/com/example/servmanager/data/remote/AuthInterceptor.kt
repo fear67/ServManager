@@ -1,6 +1,6 @@
 package com.example.servmanager.data.remote
 
-import com.example.servmanager.data.local.SessionStorage
+import com.example.servmanager.domain.repository.SessionStorage
 import okhttp3.Interceptor
 import okhttp3.Response
 import javax.inject.Inject

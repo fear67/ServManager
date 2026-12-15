@@ -1,6 +1,6 @@
 package com.example.servmanager.data.repository
 
-import com.example.servmanager.data.local.SessionStorage
+import com.example.servmanager.domain.repository.SessionStorage
 import com.example.servmanager.data.local.localdatasourse.CommandLocalDataSource
 import com.example.servmanager.data.local.mappers.toDomain
 import com.example.servmanager.data.remote.mappers.toEntity

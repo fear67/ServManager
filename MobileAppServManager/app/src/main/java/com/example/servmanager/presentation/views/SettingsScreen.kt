@@ -15,7 +15,6 @@ import androidx.compose.material.icons.outlined.ChevronRight
 import androidx.compose.material.icons.outlined.Fingerprint
 import androidx.compose.material.icons.outlined.NotificationsActive
 import androidx.compose.material.icons.outlined.Person
-import androidx.compose.material.icons.outlined.QrCode2
 import androidx.compose.material.icons.outlined.VerifiedUser
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
@@ -25,6 +24,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -33,6 +33,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.example.servmanager.R
 import com.example.servmanager.domain.models.Profile
 import com.example.servmanager.presentation.viewmodels.SettingsEffect
 import com.example.servmanager.presentation.viewmodels.SettingsIntent
@@ -50,10 +51,17 @@ fun SettingsRoute(
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
 
+    val context = androidx.compose.ui.platform.LocalContext.current
+
     LaunchedEffect(Unit) {
         viewModel.effect.collect { effect ->
             when (effect) {
                 SettingsEffect.NavigateToLogin -> onNavigateToLogin()
+                SettingsEffect.RecreateActivity -> {
+                    com.example.servmanager.presentation.utils.LocaleHelper.applyLanguageAndRecreate(
+                        context as? android.app.Activity
+                    )
+                }
             }
         }
     }
@@ -70,7 +78,6 @@ fun SettingsScreen(
     onIntent: (SettingsIntent) -> Unit,
     modifier: Modifier = Modifier
 ) {
-
     if (state.showTotpDialog) {
         val clipboardManager = androidx.compose.ui.platform.LocalClipboardManager.current
         val context = androidx.compose.ui.platform.LocalContext.current
@@ -80,14 +87,14 @@ fun SettingsScreen(
             containerColor = MaterialTheme.colorScheme.surface,
             title = {
                 Text(
-                    text = "Two-Factor Authentication",
+                    text = stringResource(R.string.settings_2fa_dialog_title),
                     style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold)
                 )
             },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     Text(
-                        text = "Copy this secret key or open your authenticator app, then enter the 6-digit code:",
+                        text = stringResource(R.string.settings_2fa_dialog_body),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -98,7 +105,7 @@ fun SettingsScreen(
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         Text(
-                            text = "Copy key: ${state.totpSecret}",
+                            text = stringResource(R.string.action_copy_key_value, state.totpSecret),
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis
                         )
@@ -117,13 +124,16 @@ fun SettingsScreen(
                             },
                             modifier = Modifier.fillMaxWidth()
                         ) {
-                            Text("Open Authenticator App", color = ServManagerTheme.colors.textBrand)
+                            Text(
+                                text = stringResource(R.string.action_open_authenticator),
+                                color = ServManagerTheme.colors.textBrand
+                            )
                         }
                     }
                     OutlinedTextField(
                         value = state.totpCodeInput,
                         onValueChange = { onIntent(SettingsIntent.TotpCodeChanged(it)) },
-                        label = { Text("6-digit code") },
+                        label = { Text(stringResource(R.string.label_6_digit_code)) },
                         singleLine = true,
                         keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(
                             keyboardType = androidx.compose.ui.text.input.KeyboardType.Number
@@ -145,12 +155,18 @@ fun SettingsScreen(
                     onClick = { onIntent(SettingsIntent.ConfirmTotpSetup) },
                     enabled = !state.isTotpLoading
                 ) {
-                    Text(if (state.isTotpLoading) "Verifying..." else "Enable 2FA")
+                    Text(
+                        if (state.isTotpLoading) {
+                            stringResource(R.string.status_verifying)
+                        } else {
+                            stringResource(R.string.action_enable_2fa)
+                        }
+                    )
                 }
             },
             dismissButton = {
                 TextButton(onClick = { onIntent(SettingsIntent.DismissTotpDialog) }) {
-                    Text("Cancel")
+                    Text(stringResource(R.string.action_cancel))
                 }
             }
         )
@@ -165,7 +181,6 @@ fun SettingsScreen(
             ErrorBanner(message = state.errorMessage)
         }
 
-        // Верхний заголовок
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -174,7 +189,7 @@ fun SettingsScreen(
             verticalAlignment = Alignment.CenterVertically
         ) {
             Text(
-                text = "Settings",
+                text = stringResource(R.string.settings_title),
                 style = MaterialTheme.typography.headlineMedium.copy(
                     fontWeight = FontWeight.Bold,
                     fontSize = 28.sp
@@ -189,7 +204,6 @@ fun SettingsScreen(
                 .padding(horizontal = 20.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
-            // 1. Карточка профиля
             Surface(
                 shape = RoundedCornerShape(18.dp),
                 color = MaterialTheme.colorScheme.surface,
@@ -224,7 +238,7 @@ fun SettingsScreen(
                         }
                         Column {
                             Text(
-                                text = state.profile?.login ?: "Administrator",
+                                text = state.profile?.login.orEmpty(),
                                 style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
                                 color = MaterialTheme.colorScheme.onSurface,
                                 maxLines = 1,
@@ -232,27 +246,30 @@ fun SettingsScreen(
                             )
                             Spacer(modifier = Modifier.height(2.dp))
                             Text(
-                                text = "ID: ${state.profile?.id?.take(8) ?: "active"}...",
+                                text = stringResource(
+                                    R.string.settings_profile_id_prefix,
+                                    state.profile?.id?.take(8) ?: stringResource(R.string.status_active_lower)
+                                ),
                                 style = MaterialTheme.typography.labelSmall.copy(fontFamily = FontFamily.Monospace),
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                         }
                     }
-
                     StatusPill(
-                        text = if (state.isTotpEnabled) "2FA Active" else "2FA Off",
+                        text = if (state.isTotpEnabled) {
+                            stringResource(R.string.status_2fa_active)
+                        } else {
+                            stringResource(R.string.status_2fa_off)
+                        },
                         variant = if (state.isTotpEnabled) BadgeVariant.SUCCESS else BadgeVariant.WARNING
                     )
                 }
             }
-
-            // 2. Секция уведомлений
             Text(
-                text = "Notifications",
+                text = stringResource(R.string.section_notifications),
                 style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.Bold),
                 color = MaterialTheme.colorScheme.onBackground
             )
-
             Surface(
                 shape = RoundedCornerShape(18.dp),
                 color = ServManagerTheme.colors.bgField,
@@ -279,12 +296,12 @@ fun SettingsScreen(
                         )
                         Column {
                             Text(
-                                text = "Critical push alerts",
+                                text = stringResource(R.string.settings_push_title),
                                 style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.Bold),
                                 color = MaterialTheme.colorScheme.onSurface
                             )
                             Text(
-                                text = "Notify immediately on threshold breach or downtime",
+                                text = stringResource(R.string.settings_push_subtitle),
                                 style = MaterialTheme.typography.labelSmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
@@ -300,9 +317,57 @@ fun SettingsScreen(
                     )
                 }
             }
-// 3. Секция безопасности и устройств
+            // Секция языка интерфейса
             Text(
-                text = "Security & devices",
+                text = stringResource(R.string.section_language),
+                style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.Bold),
+                color = MaterialTheme.colorScheme.onBackground
+            )
+
+            Surface(
+                shape = RoundedCornerShape(18.dp),
+                color = ServManagerTheme.colors.bgField,
+                border = BorderStroke(1.dp, ServManagerTheme.colors.borderCard),
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(6.dp),
+                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    val options = listOf(
+                        "system" to stringResource(R.string.lang_system),
+                        "en" to stringResource(R.string.lang_english),
+                        "ru" to stringResource(R.string.lang_russian)
+                    )
+                    options.forEach { (code, label) ->
+                        val isSelected = state.selectedLanguage == code
+                        Box(
+                            contentAlignment = Alignment.Center,
+                            modifier = Modifier
+                                .weight(1f)
+                                .height(38.dp)
+                                .clip(RoundedCornerShape(12.dp))
+                                .background(
+                                    if (isSelected) MaterialTheme.colorScheme.primary
+                                    else Color.Transparent
+                                )
+                                .clickable { onIntent(SettingsIntent.LanguageSelected(code)) }
+                        ) {
+                            Text(
+                                text = label,
+                                style = MaterialTheme.typography.labelSmall.copy(
+                                    fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Normal
+                                ),
+                                color = if (isSelected) Color.White else MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                    }
+                }
+            }
+            Text(
+                text = stringResource(R.string.section_security_devices),
                 style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.Bold),
                 color = MaterialTheme.colorScheme.onBackground
             )
@@ -332,12 +397,12 @@ fun SettingsScreen(
                             )
                             Column {
                                 Text(
-                                    text = "Biometric unlock",
+                                    text = stringResource(R.string.settings_biometric_title),
                                     style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.Bold),
                                     color = MaterialTheme.colorScheme.onSurface
                                 )
                                 Text(
-                                    text = "Enabled for quick login & terminal commands",
+                                    text = stringResource(R.string.settings_biometric_subtitle),
                                     style = MaterialTheme.typography.labelSmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
@@ -374,12 +439,16 @@ fun SettingsScreen(
                             )
                             Column {
                                 Text(
-                                    text = "Two-factor authentication",
+                                    text = stringResource(R.string.settings_2fa_title),
                                     style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.Bold),
                                     color = MaterialTheme.colorScheme.onSurface
                                 )
                                 Text(
-                                    text = if (state.isTotpEnabled) "TOTP authenticator is enabled" else "Tap to set up TOTP authenticator",
+                                    text = if (state.isTotpEnabled) {
+                                        stringResource(R.string.settings_2fa_enabled_subtitle)
+                                    } else {
+                                        stringResource(R.string.settings_2fa_disabled_subtitle)
+                                    },
                                     style = MaterialTheme.typography.labelSmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
@@ -397,7 +466,6 @@ fun SettingsScreen(
                 }
             }
             Spacer(modifier = Modifier.height(8.dp))
-// 4. Кнопка выхода из аккаунта
             Surface(
                 onClick = { onIntent(SettingsIntent.LogoutClicked) },
                 shape = RoundedCornerShape(16.dp),
@@ -420,7 +488,7 @@ fun SettingsScreen(
                     )
                     Spacer(modifier = Modifier.width(8.dp))
                     Text(
-                        text = "Sign out",
+                        text = stringResource(R.string.action_sign_out),
                         style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Bold),
                         color = ServManagerTheme.colors.textError
                     )

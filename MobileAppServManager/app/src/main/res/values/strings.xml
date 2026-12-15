@@ -1,3 +1,201 @@
 <resources>
     <string name="app_name">ServManager</string>
+
+    <!-- Common & Content Descriptions -->
+    <string name="cd_back">Back</string>
+    <string name="cd_menu">Menu</string>
+    <string name="cd_refresh_alerts">Refresh alerts</string>
+    <string name="cd_fingerprint">Fingerprint</string>
+    <string name="cd_toggle_password">Toggle password visibility</string>
+    <string name="cd_copy_key">Copy key</string>
+    <string name="cd_toggle_token">Toggle token</string>
+    <string name="cd_copy_token">Copy token</string>
+    <string name="cd_copy_install_command">Copy install command</string>
+
+    <!-- Statuses & Time -->
+    <string name="loading_syncing">Syncing…</string>
+    <string name="status_loading">Loading…</string>
+    <string name="status_saving">Saving…</string>
+    <string name="status_saved">Saved</string>
+    <string name="status_signing_in">Signing in…</string>
+    <string name="status_creating_account">Creating account…</string>
+    <string name="status_verifying">Verifying…</string>
+    <string name="status_deleting_server">Deleting server…</string>
+    <string name="status_online">Online</string>
+    <string name="status_critical">Critical</string>
+    <string name="status_offline">Offline</string>
+    <string name="status_active">Active</string>
+    <string name="status_active_lower">active</string>
+    <string name="status_resolved">Resolved</string>
+    <string name="status_queued">Queued</string>
+    <string name="status_2fa_active">2FA Active</string>
+    <string name="status_2fa_off">2FA Off</string>
+    <string name="time_recently">Recently</string>
+    <string name="label_utc">UTC</string>
+    <string name="fallback_server_name">server</string>
+    <string name="fallback_this_server">this server</string>
+
+    <!-- Common Actions -->
+    <string name="action_deny">Deny</string>
+    <string name="action_allow">Allow</string>
+    <string name="action_done">Done</string>
+    <string name="action_cancel">Cancel</string>
+    <string name="action_delete">Delete</string>
+    <string name="action_continue">Continue</string>
+    <string name="action_login">Login</string>
+    <string name="action_sign_in">Sign in</string>
+    <string name="action_sign_out">Sign out</string>
+    <string name="action_create_account">Create account</string>
+    <string name="action_forgot_password">Forgot password?</string>
+    <string name="action_go_to_sign_in">Go to Sign in</string>
+    <string name="action_save_changes">Save changes</string>
+    <string name="action_delete_server">Delete server</string>
+    <string name="action_reboot">Reboot</string>
+    <string name="action_power_off">Power Off</string>
+    <string name="action_queue">Queue</string>
+    <string name="action_register_server">Register server</string>
+    <string name="action_unlock_biometrics">Unlock with Biometrics</string>
+    <string name="action_login_with_password">Sign in with login and password</string>
+    <string name="action_open_authenticator">Open Authenticator App</string>
+    <string name="action_enable_2fa">Enable 2FA</string>
+    <string name="action_copy_key_value">Copy key: %1$s</string>
+
+    <!-- Auth: Login, Register & 2FA -->
+    <string name="login_tagline">YOUR INFRASTRUCTURE, IN CONTROL</string>
+    <string name="login_welcome_title">Welcome back.</string>
+    <string name="login_no_account">Don\'t have an account?</string>
+    <string name="label_email">Email</string>
+    <string name="label_password">Password</string>
+    <string name="label_password_min8">Password (min 8 chars)</string>
+    <string name="label_confirm_password">Confirm password</string>
+    <string name="label_display_name_login">Display name / Login</string>
+    <string name="label_6_digit_code">6-digit code</string>
+    <string name="register_tagline">GET STARTED</string>
+    <string name="register_title">Create account.</string>
+    <string name="register_already_have_account">Already have an account?</string>
+    <string name="register_2fa_dialog_title">Setup 2FA Authenticator</string>
+    <string name="register_2fa_dialog_body">Add this setup key to Google Authenticator or any TOTP app, then enter the 6-digit code on the next screen.</string>
+    <string name="register_confirm_email_title">Confirm your email</string>
+    <string name="register_confirm_email_body">We sent a confirmation link to %1$s. Please verify your email address and then sign in.</string>
+    <string name="twofa_setup_title">Setup Authenticator</string>
+    <string name="twofa_setup_body">Add this key to Google Authenticator or Yandex Key, then enter the 6-digit code below:</string>
+    <string name="twofa_enter_code_hint">Enter the 6-digit code from your authenticator.</string>
+
+    <!-- Biometric -->
+    <string name="biometric_default_message">Allow ServManager to use Biometrics for secure command authorization?</string>
+    <string name="biometric_lock_title">ServManager Locked</string>
+    <string name="biometric_lock_subtitle">Confirm sign-in using biometrics</string>
+    <string name="biometric_power_dialog_title">Confirm %1$s</string>
+    <string name="biometric_power_dialog_message">Allow ServManager to execute \'%1$s\' on %2$s?</string>
+    <string name="biometric_power_prompt_subtitle">Confirm command execution with fingerprint</string>
+    <string name="biometric_cmd_dialog_title">Authorize command</string>
+    <string name="biometric_cmd_dialog_message">Confirm execution of \'%1$s\' on %2$s?</string>
+    <string name="biometric_cmd_prompt_title">Execute command</string>
+    <string name="biometric_cmd_prompt_subtitle">Confirm sending \'%1$s\'</string>
+
+    <!-- Server List -->
+    <string name="servers_title">Servers</string>
+    <string name="servers_search_hint">Search name or IP address</string>
+    <string name="servers_filter_all">All servers</string>
+    <string name="section_your_fleet">Your fleet</string>
+    <string name="servers_count_sync">%1$d servers · %2$s</string>
+    <string name="server_metric_above_threshold">Above threshold · Check load</string>
+    <string name="server_metric_no_heartbeat">No heartbeat</string>
+    <string name="server_metric_active_monitoring">Active · Monitoring</string>
+
+    <!-- Server Detail Tabs -->
+    <string name="tab_overview">Overview</string>
+    <string name="tab_terminal">Terminal</string>
+    <string name="tab_server_settings">Server settings</string>
+
+    <!-- Server Overview -->
+    <string name="overview_title">Server overview</string>
+    <string name="overview_uptime_label">UPTIME</string>
+    <string name="overview_live_utilization">Live utilization</string>
+    <string name="overview_live_interval">Live · every 15s</string>
+    <string name="metric_cpu">CPU</string>
+    <string name="metric_cpu_detail">Load</string>
+    <string name="metric_ram">RAM</string>
+    <string name="metric_ram_detail">Memory</string>
+    <string name="metric_disk">Disk</string>
+    <string name="overview_disk_used_gb">%1$d GB used</string>
+    <string name="overview_disk_storage">Storage</string>
+    <string name="overview_incident_history">Incident history</string>
+    <string name="overview_all_times_utc">All times UTC</string>
+    <string name="overview_no_incidents">No incidents recorded</string>
+
+    <!-- Terminal -->
+    <string name="terminal_title">Terminal queue</string>
+    <string name="terminal_bar_label">Command</string>
+    <string name="terminal_bar_hint">Runs sequentially as ops-admin · Timeout 30 sec</string>
+    <string name="terminal_history_title">Secure queue history</string>
+    <string name="terminal_queue_empty">Command queue is empty</string>
+    <string name="terminal_waiting_agent">Waiting for agent execution</string>
+    <string name="terminal_timestamp_operator">%1$s · Operator</string>
+
+    <!-- Add Server / Group -->
+    <string name="add_server_title">Add server</string>
+    <string name="create_group_title">Create group</string>
+    <string name="tab_new_server">New server</string>
+    <string name="tab_new_group">New group</string>
+    <string name="add_server_dialog_title">Server registered</string>
+    <string name="add_server_dialog_subtitle">Run this command on \'%1$s\' to connect the monitoring agent:</string>
+    <string name="section_server_details">Server details</string>
+    <string name="label_server_name">Server name</string>
+    <string name="label_ipv4_optional">IPv4 address (optional)</string>
+    <string name="section_operating_system">Operating system</string>
+    <string name="os_linux">Linux</string>
+    <string name="os_windows">Windows</string>
+    <string name="label_os_version_optional">OS distribution / version (optional)</string>
+    <string name="section_assign_group_optional">Assign to group (optional)</string>
+    <string name="section_assign_group">Assign to group</string>
+    <string name="option_no_group">No group</string>
+    <string name="section_group_details">Group details</string>
+    <string name="label_group_name">Group name</string>
+    <string name="hint_group_description">Groups help you organize servers by environment, region, or team.</string>
+
+    <!-- Server Settings -->
+    <string name="server_delete_dialog_title">Delete server?</string>
+    <string name="server_delete_dialog_body">Are you sure you want to delete \'%1$s\'? All telemetry logs and command history will be removed.</string>
+    <string name="server_settings_agent_pairing">Agent pairing</string>
+    <string name="server_token_revealed">Token: %1$s</string>
+    <string name="server_token_masked">Token: ••••••••••••••••••••••••</string>
+    <string name="section_monitoring_thresholds">Monitoring thresholds</string>
+    <string name="subtitle_monitoring_thresholds">Create an incident when a limit is exceeded.</string>
+    <string name="label_cpu_threshold">CPU threshold</string>
+    <string name="label_ram_threshold">RAM threshold</string>
+    <string name="label_heartbeat_timeout">Heartbeat timeout</string>
+    <string name="suffix_utilization">% utilization</string>
+    <string name="suffix_seconds">seconds</string>
+    <string name="hint_thresholds_range">CPU &amp; RAM: 1–100% · Heartbeat: 15–300 seconds</string>
+    <string name="label_maintenance_mode">Maintenance mode</string>
+    <string name="maintenance_on_description">On · Alerts are paused during planned work. Monitoring continues.</string>
+    <string name="maintenance_off_description">Off · Alerts are active. Enable to pause alerts during planned work. Monitoring continues.</string>
+
+    <!-- Alerts -->
+    <string name="alerts_title">Alerts</string>
+    <string name="filter_all">All</string>
+    <string name="section_incident_feed">Incident feed</string>
+    <string name="alerts_events_count_utc">%1$d events · UTC</string>
+    <string name="alerts_empty_category">No incidents in this category</string>
+    <string name="incident_status_ended">%1$s · Ended %2$s</string>
+
+    <!-- Settings -->
+    <string name="settings_title">Settings</string>
+    <string name="settings_profile_id_prefix">ID: %1$s…</string>
+    <string name="section_notifications">Notifications</string>
+    <string name="settings_push_title">Critical push alerts</string>
+    <string name="settings_push_subtitle">Notify immediately on threshold breach or downtime</string>
+    <string name="section_security_devices">Security &amp; devices</string>
+    <string name="settings_biometric_title">Biometric unlock</string>
+    <string name="settings_biometric_subtitle">Enabled for quick login &amp; terminal commands</string>
+    <string name="settings_2fa_title">Two-factor authentication</string>
+    <string name="settings_2fa_enabled_subtitle">TOTP authenticator is enabled</string>
+    <string name="settings_2fa_disabled_subtitle">Tap to set up TOTP authenticator</string>
+    <string name="settings_2fa_dialog_title">Two-Factor Authentication</string>
+    <string name="settings_2fa_dialog_body">Copy this secret key or open your authenticator app, then enter the 6-digit code:</string>
+    <string name="section_language">Language</string>
+    <string name="lang_system">System</string>
+    <string name="lang_english">English</string>
+    <string name="lang_russian">Русский</string>
 </resources>

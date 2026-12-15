@@ -6,6 +6,7 @@ import com.example.servmanager.domain.models.DomainError
 import com.example.servmanager.domain.models.DomainResult
 import com.example.servmanager.domain.models.Profile
 import com.example.servmanager.domain.repository.AuthRepository
+import com.example.servmanager.domain.repository.SessionStorage
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -32,7 +33,8 @@ data class SettingsUiState(
     val totpUri: String = "",
     val totpCodeInput: String = "",
     val isTotpLoading: Boolean = false,
-    val totpError: String? = null
+    val totpError: String? = null,
+    val selectedLanguage: String = "system",
 )
 
 sealed interface SettingsIntent {
@@ -44,29 +46,28 @@ sealed interface SettingsIntent {
     data class TotpCodeChanged(val code: String) : SettingsIntent
     data object ConfirmTotpSetup : SettingsIntent
     data object DismissTotpDialog : SettingsIntent
+    data class LanguageSelected(val langCode: String) : SettingsIntent
 }
 
 sealed interface SettingsEffect {
     data object NavigateToLogin : SettingsEffect
+    data object RecreateActivity : SettingsEffect
 }
 
 @HiltViewModel
 class SettingsViewModel @Inject constructor(
-    private val authRepository: AuthRepository
+    private val authRepository: AuthRepository,
+    private val sessionStorage: SessionStorage
 ) : ViewModel() {
-
     private val _effect = MutableSharedFlow<SettingsEffect>()
     val effect = _effect.asSharedFlow()
 
     private var qrTimerJob: Job? = null
 
-    init {
-        loadProfile()
-        checkTotpStatus()
-    }
     private val _state = MutableStateFlow(
         SettingsUiState(
-            isTotpEnabled = authRepository.getCachedTotpEnabled()
+            isTotpEnabled = authRepository.getCachedTotpEnabled(),
+            selectedLanguage = sessionStorage.getAppLanguage()
         )
     )
     val state = _state.asStateFlow()
@@ -114,25 +115,6 @@ class SettingsViewModel @Inject constructor(
             }
         }
     }
-    private fun loadProfile() {
-        viewModelScope.launch {
-            when (val res = authRepository.getCurrentUser()) {
-                is DomainResult.Success -> {
-                    val user = res.data
-                    _state.update {
-                        it.copy(
-                            profile = user,
-                            pushEnabled = user?.enable_push ?: false,
-                            isLoading = false
-                        )
-                    }
-                }
-                is DomainResult.Error -> {
-                    _state.update { it.copy(isLoading = false) }
-                }
-            }
-        }
-    }
 
     fun onIntent(intent: SettingsIntent) {
         when (intent) {
@@ -147,6 +129,13 @@ class SettingsViewModel @Inject constructor(
             is SettingsIntent.TotpCodeChanged -> onTotpCodeChange(intent.code)
             SettingsIntent.ConfirmTotpSetup -> onConfirmTotpSetup()
             SettingsIntent.DismissTotpDialog -> onDismissTotpDialog()
+            is SettingsIntent.LanguageSelected -> {
+                if (_state.value.selectedLanguage != intent.langCode) {
+                    sessionStorage.setAppLanguage(intent.langCode)
+                    _state.update { it.copy(selectedLanguage = intent.langCode) }
+                    viewModelScope.launch { _effect.emit(SettingsEffect.RecreateActivity) }
+                }
+            }
         }
     }
 

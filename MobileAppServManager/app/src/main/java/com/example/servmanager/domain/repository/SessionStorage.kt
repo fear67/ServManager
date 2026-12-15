@@ -1,5 +1,4 @@
-package com.example.servmanager.data.local
-
+package com.example.servmanager.domain.repository
 
 interface SessionStorage {
     fun saveSession(accessToken: String?, refreshToken: String?, userId: String?)
@@ -12,4 +11,6 @@ interface SessionStorage {
     fun clearSession()
     fun setTotpEnabledCached(enabled: Boolean)
     fun isTotpEnabledCached(): Boolean
+    fun setAppLanguage(langCode: String) // "system", "en", "ru"
+    fun getAppLanguage(): String
 }

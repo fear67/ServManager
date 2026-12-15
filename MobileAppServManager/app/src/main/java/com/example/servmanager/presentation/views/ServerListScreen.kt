@@ -25,13 +25,14 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.example.servmanager.R
 import com.example.servmanager.domain.models.Server
 import com.example.servmanager.domain.models.ServerGroup
 import com.example.servmanager.presentation.viewmodels.ServerListEffect
@@ -60,7 +61,6 @@ fun ServerListRoute(
                 ServerListEffect.NavigateToAddServer -> onNavigateToAddServer()
             }
         }
-
     }
 
     ServerListScreen(
@@ -84,7 +84,6 @@ fun ServerListScreen(
             ErrorBanner(message = state.errorMessage)
         }
 
-        // Верхняя шапка: заголовок "Servers" и круглая кнопка "+"
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -94,7 +93,7 @@ fun ServerListScreen(
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
             Text(
-                text = "Servers",
+                text = stringResource(R.string.servers_title),
                 style = MaterialTheme.typography.headlineMedium.copy(
                     fontWeight = FontWeight.Bold,
                     fontSize = 28.sp
@@ -112,7 +111,7 @@ fun ServerListScreen(
                 Box(contentAlignment = Alignment.Center) {
                     Icon(
                         imageVector = Icons.Outlined.Add,
-                        contentDescription = "Add server",
+                        contentDescription = stringResource(R.string.add_server_title),
                         tint = ServManagerTheme.colors.textBrand,
                         modifier = Modifier.size(20.dp)
                     )
@@ -120,7 +119,6 @@ fun ServerListScreen(
             }
         }
 
-        // 3 плитки статистики (Online / Critical / Offline)
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -129,19 +127,19 @@ fun ServerListScreen(
         ) {
             MetricSummaryTile(
                 count = state.onlineCount.toString(),
-                label = "Online",
+                label = stringResource(R.string.status_online),
                 variant = BadgeVariant.SUCCESS,
                 modifier = Modifier.weight(1f)
             )
             MetricSummaryTile(
                 count = state.criticalCount.toString(),
-                label = "Critical",
+                label = stringResource(R.string.status_critical),
                 variant = BadgeVariant.ERROR,
                 modifier = Modifier.weight(1f)
             )
             MetricSummaryTile(
                 count = state.offlineCount.toString(),
-                label = "Offline",
+                label = stringResource(R.string.status_offline),
                 variant = BadgeVariant.NEUTRAL,
                 modifier = Modifier.weight(1f)
             )
@@ -149,7 +147,6 @@ fun ServerListScreen(
 
         Spacer(modifier = Modifier.height(14.dp))
 
-        // Поле поиска по имени или IP
         Surface(
             shape = CircleShape,
             color = ServManagerTheme.colors.bgField,
@@ -173,7 +170,7 @@ fun ServerListScreen(
                 Box(modifier = Modifier.weight(1f)) {
                     if (state.searchQuery.isEmpty()) {
                         Text(
-                            text = "Search name or IP address",
+                            text = stringResource(R.string.servers_search_hint),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -193,14 +190,13 @@ fun ServerListScreen(
 
         Spacer(modifier = Modifier.height(12.dp))
 
-        // Чипы фильтрации по группам (All servers, My Server Group, ...)
         LazyRow(
             contentPadding = PaddingValues(horizontal = 20.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             item {
                 GroupFilterChip(
-                    title = "All servers",
+                    title = stringResource(R.string.servers_filter_all),
                     selected = state.selectedGroupId == null,
                     onClick = { onIntent(ServerListIntent.GroupSelected(null)) }
                 )
@@ -216,7 +212,6 @@ fun ServerListScreen(
 
         Spacer(modifier = Modifier.height(16.dp))
 
-        // Заголовок секции "Your fleet" и счетчик синхронизации
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -225,12 +220,12 @@ fun ServerListScreen(
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
             Text(
-                text = "Your fleet",
+                text = stringResource(R.string.section_your_fleet),
                 style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.Bold),
                 color = MaterialTheme.colorScheme.onBackground
             )
             Text(
-                text = "${state.visibleServers.size} servers · ${state.syncStatusText}",
+                text = stringResource(R.string.servers_count_sync, state.visibleServers.size, state.syncStatusText),
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -238,60 +233,58 @@ fun ServerListScreen(
 
         Spacer(modifier = Modifier.height(10.dp))
 
-        // Список карточек серверов
+        val offlineLabel = stringResource(R.string.status_offline)
+        val alertMetricLabel = stringResource(R.string.server_metric_above_threshold)
+        val offlineMetricLabel = stringResource(R.string.server_metric_no_heartbeat)
+        val onlineMetricLabel = stringResource(R.string.server_metric_active_monitoring)
+
         LazyColumn(
             contentPadding = PaddingValues(start = 20.dp, end = 20.dp, bottom = 24.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp),
             modifier = Modifier.fillMaxSize()
-        ) {
-            items(state.visibleServers, key = { it.id }) { server ->
-                val status = server.Status ?: "Offline"
-                val isOnline = status.equals("Online", ignoreCase = true)
-                val isCritical = status.equals("Critical", ignoreCase = true)
-                val isWarning = status.equals("Warning", ignoreCase = true) ||
-                        status.equals("Alert", ignoreCase = true)
-                val isOffline = status.equals("Offline", ignoreCase = true)
-
-                val badgeVariant = when {
-                    isOnline -> BadgeVariant.SUCCESS
-                    isCritical -> BadgeVariant.ERROR
-                    isWarning -> BadgeVariant.WARNING
-                    else -> BadgeVariant.NEUTRAL
-                }
-
-                val isAlert = isCritical || isWarning
-
-                val metricText = when {
-                    isAlert -> "Above threshold · Check load"
-                    isOffline -> "No heartbeat"
-                    else -> "Active · Monitoring"
-                }
-
-                val osIconVector = if (server.OC_type.equals("Windows", ignoreCase = true)) {
-                    Icons.Outlined.Computer
-                } else {
-                    Icons.Outlined.Terminal
-                }
-
-                ServerFleetCard(
-                    name = server.Name,
-                    ipAndOs = "${server.IP} · ${server.OC_type}",
-                    metricSummary = metricText,
-                    statusText = status,
-                    statusVariant = badgeVariant,
-                    osIcon = {
-                        Icon(
-                            imageVector = osIconVector,
-                            contentDescription = server.OC_type,
-                            tint = MaterialTheme.colorScheme.onSurface,
-                            modifier = Modifier.size(22.dp)
-                        )
-                    },
-                    isSelected = state.selectedServerId == server.id,
-                    isAlertMetric = isAlert,
-                    onClick = { onIntent(ServerListIntent.ServerClicked(server.id)) }
-                )
+        ) {items(state.visibleServers, key = { it.id }) { server ->
+            val status = server.Status ?: offlineLabel
+            val isOnline = status.equals("Online", ignoreCase = true)
+            val isCritical = status.equals("Critical", ignoreCase = true)
+            val isWarning = status.equals("Warning", ignoreCase = true) ||
+                    status.equals("Alert", ignoreCase = true)
+            val isOffline = status.equals("Offline", ignoreCase = true)
+            val badgeVariant = when {
+                isOnline -> BadgeVariant.SUCCESS
+                isCritical -> BadgeVariant.ERROR
+                isWarning -> BadgeVariant.WARNING
+                else -> BadgeVariant.NEUTRAL
             }
+            val isAlert = isCritical || isWarning
+            val metricText = when {
+                isAlert -> alertMetricLabel
+                isOffline -> offlineMetricLabel
+                else -> onlineMetricLabel
+            }
+            val osIconVector = if (server.OC_type.equals("Windows", ignoreCase = true)) {
+                Icons.Outlined.Computer
+            } else {
+                Icons.Outlined.Terminal
+            }
+            ServerFleetCard(
+                name = server.Name,
+                ipAndOs = "${server.IP} · ${server.OC_type}",
+                metricSummary = metricText,
+                statusText = status,
+                statusVariant = badgeVariant,
+                osIcon = {
+                    Icon(
+                        imageVector = osIconVector,
+                        contentDescription = server.OC_type,
+                        tint = MaterialTheme.colorScheme.onSurface,
+                        modifier = Modifier.size(22.dp)
+                    )
+                },
+                isSelected = state.selectedServerId == server.id,
+                isAlertMetric = isAlert,
+                onClick = { onIntent(ServerListIntent.ServerClicked(server.id)) }
+            )
+        }
         }
     }
 }
@@ -337,6 +330,7 @@ private fun GroupFilterChip(
         }
     }
 }
+
 @Preview(
     name = "ServerList - Light",
     uiMode = Configuration.UI_MODE_NIGHT_NO,

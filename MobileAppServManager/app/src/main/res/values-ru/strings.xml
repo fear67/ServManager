@@ -1,0 +1,202 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">ServManager</string>
+
+    <!-- Common & Content Descriptions -->
+    <string name="cd_back">Назад</string>
+    <string name="cd_menu">Меню</string>
+    <string name="cd_refresh_alerts">Обновить уведомления</string>
+    <string name="cd_fingerprint">Отпечаток пальца</string>
+    <string name="cd_toggle_password">Показать или скрыть пароль</string>
+    <string name="cd_copy_key">Скопировать ключ</string>
+    <string name="cd_toggle_token">Показать или скрыть токен</string>
+    <string name="cd_copy_token">Скопировать токен</string>
+    <string name="cd_copy_install_command">Скопировать команду установки</string>
+
+    <!-- Statuses & Time -->
+    <string name="loading_syncing">Синхронизация…</string>
+    <string name="status_loading">Загрузка…</string>
+    <string name="status_saving">Сохранение…</string>
+    <string name="status_saved">Сохранено</string>
+    <string name="status_signing_in">Вход…</string>
+    <string name="status_creating_account">Создание аккаунта…</string>
+    <string name="status_verifying">Проверка…</string>
+    <string name="status_deleting_server">Удаление сервера…</string>
+    <string name="status_online">Онлайн</string>
+    <string name="status_critical">Критично</string>
+    <string name="status_offline">Офлайн</string>
+    <string name="status_active">Активен</string>
+    <string name="status_active_lower">активен</string>
+    <string name="status_resolved">Решён</string>
+    <string name="status_queued">В очереди</string>
+    <string name="status_2fa_active">2FA активна</string>
+    <string name="status_2fa_off">2FA выкл.</string>
+    <string name="time_recently">Недавно</string>
+    <string name="label_utc">UTC</string>
+    <string name="fallback_server_name">сервере</string>
+    <string name="fallback_this_server">этот сервер</string>
+
+    <!-- Common Actions -->
+    <string name="action_deny">Отклонить</string>
+    <string name="action_allow">Разрешить</string>
+    <string name="action_done">Готово</string>
+    <string name="action_cancel">Отмена</string>
+    <string name="action_delete">Удалить</string>
+    <string name="action_continue">Продолжить</string>
+    <string name="action_login">Войти</string>
+    <string name="action_sign_in">Войти</string>
+    <string name="action_sign_out">Выйти из аккаунта</string>
+    <string name="action_create_account">Создать аккаунт</string>
+    <string name="action_forgot_password">Забыли пароль?</string>
+    <string name="action_go_to_sign_in">Перейти ко входу</string>
+    <string name="action_save_changes">Сохранить изменения</string>
+    <string name="action_delete_server">Удалить сервер</string>
+    <string name="action_reboot">Перезагрузить</string>
+    <string name="action_power_off">Выключить</string>
+    <string name="action_queue">В очередь</string>
+    <string name="action_register_server">Зарегистрировать сервер</string>
+    <string name="action_unlock_biometrics">Разблокировать по биометрии</string>
+    <string name="action_login_with_password">Войти по логину и паролю</string>
+    <string name="action_open_authenticator">Открыть аутентификатор</string>
+    <string name="action_enable_2fa">Включить 2FA</string>
+    <string name="action_copy_key_value">Скопировать ключ: %1$s</string>
+
+    <!-- Auth: Login, Register & 2FA -->
+    <string name="login_tagline">ВАША ИНФРАСТРУКТУРА ПОД КОНТРОЛЕМ</string>
+    <string name="login_welcome_title">С возвращением.</string>
+    <string name="login_no_account">Нет аккаунта?</string>
+    <string name="label_email">Электронная почта</string>
+    <string name="label_password">Пароль</string>
+    <string name="label_password_min8">Пароль (минимум 8 символов)</string>
+    <string name="label_confirm_password">Подтвердите пароль</string>
+    <string name="label_display_name_login">Отображаемое имя / Логин</string>
+    <string name="label_6_digit_code">6-значный код</string>
+    <string name="register_tagline">НАЧАЛО РАБОТЫ</string>
+    <string name="register_title">Создать аккаунт.</string>
+    <string name="register_already_have_account">Уже есть аккаунт?</string>
+    <string name="register_2fa_dialog_title">Настройка 2FA-аутентификатора</string>
+    <string name="register_2fa_dialog_body">Добавьте этот ключ в Google Authenticator или любое TOTP-приложение, затем введите 6-значный код на следующем экране.</string>
+    <string name="register_confirm_email_title">Подтвердите почту</string>
+    <string name="register_confirm_email_body">Мы отправили письмо со ссылкой подтверждения на %1$s. Подтвердите почту и выполните вход.</string>
+    <string name="twofa_setup_title">Настройка аутентификатора</string>
+    <string name="twofa_setup_body">Добавьте этот ключ в Google Authenticator или Яндекс Ключ, затем введите 6-значный код ниже:</string>
+    <string name="twofa_enter_code_hint">Введите 6-значный код из приложения-аутентификатора.</string>
+
+    <!-- Biometric -->
+    <string name="biometric_default_message">Разрешить ServManager использовать биометрию для подтверждения команд?</string>
+    <string name="biometric_lock_title">ServManager заблокирован</string>
+    <string name="biometric_lock_subtitle">Подтвердите вход с помощью биометрии</string>
+    <string name="biometric_power_dialog_title">Подтвердите: %1$s</string>
+    <string name="biometric_power_dialog_message">Разрешить ServManager выполнить «%1$s» на %2$s?</string>
+    <string name="biometric_power_prompt_subtitle">Подтвердите выполнение команды отпечатком пальца</string>
+    <string name="biometric_cmd_dialog_title">Подтверждение команды</string>
+    <string name="biometric_cmd_dialog_message">Подтвердить выполнение «%1$s» на %2$s?</string>
+    <string name="biometric_cmd_prompt_title">Выполнение команды</string>
+    <string name="biometric_cmd_prompt_subtitle">Подтвердите отправку «%1$s»</string>
+
+    <!-- Server List -->
+    <string name="servers_title">Серверы</string>
+    <string name="servers_search_hint">Поиск по имени или IP-адресу</string>
+    <string name="servers_filter_all">Все серверы</string>
+    <string name="section_your_fleet">Ваша инфраструктура</string>
+    <string name="servers_count_sync">Серверов: %1$d · %2$s</string>
+    <string name="server_metric_above_threshold">Превышен порог · Проверьте нагрузку</string>
+    <string name="server_metric_no_heartbeat">Нет отклика</string>
+    <string name="server_metric_active_monitoring">Активен · Мониторинг</string>
+
+    <!-- Server Detail Tabs -->
+    <string name="tab_overview">Обзор</string>
+    <string name="tab_terminal">Терминал</string>
+    <string name="tab_server_settings">Настройки сервера</string>
+
+    <!-- Server Overview -->
+    <string name="overview_title">Обзор сервера</string>
+    <string name="overview_uptime_label">ВРЕМЯ РАБОТЫ</string>
+    <string name="overview_live_utilization">Текущая нагрузка</string>
+    <string name="overview_live_interval">Онлайн · каждые 15 с</string>
+    <string name="metric_cpu">CPU</string>
+    <string name="metric_cpu_detail">Нагрузка</string>
+    <string name="metric_ram">RAM</string>
+    <string name="metric_ram_detail">Память</string>
+    <string name="metric_disk">Диск</string>
+    <string name="overview_disk_used_gb">Занято %1$d ГБ</string>
+    <string name="overview_disk_storage">Хранилище</string>
+    <string name="overview_incident_history">История инцидентов</string>
+    <string name="overview_all_times_utc">Время в UTC</string>
+    <string name="overview_no_incidents">Инцидентов не зафиксировано</string>
+
+    <!-- Terminal -->
+    <string name="terminal_title">Очередь терминала</string>
+    <string name="terminal_bar_label">Команда</string>
+    <string name="terminal_bar_hint">Выполняется последовательно · Таймаут 30 сек</string>
+    <string name="terminal_history_title">История защищённой очереди</string>
+    <string name="terminal_queue_empty">Очередь команд пуста</string>
+    <string name="terminal_waiting_agent">Ожидание выполнения агентом</string>
+    <string name="terminal_timestamp_operator">%1$s · Оператор</string>
+
+    <!-- Add Server / Group -->
+    <string name="add_server_title">Добавить сервер</string>
+    <string name="create_group_title">Создать группу</string>
+    <string name="tab_new_server">Новый сервер</string>
+    <string name="tab_new_group">Новая группа</string>
+    <string name="add_server_dialog_title">Сервер зарегистрирован</string>
+    <string name="add_server_dialog_subtitle">Выполните эту команду на «%1$s», чтобы подключить агент мониторинга:</string>
+    <string name="section_server_details">Данные сервера</string>
+    <string name="label_server_name">Название сервера</string>
+    <string name="label_ipv4_optional">IPv4-адрес (необязательно)</string>
+    <string name="section_operating_system">Операционная система</string>
+    <string name="os_linux">Linux</string>
+    <string name="os_windows">Windows</string>
+    <string name="label_os_version_optional">Дистрибутив / версия ОС (необязательно)</string>
+    <string name="section_assign_group_optional">Добавить в группу (необязательно)</string>
+    <string name="section_assign_group">Добавить в группу</string>
+    <string name="option_no_group">Без группы</string>
+    <string name="section_group_details">Данные группы</string>
+    <string name="label_group_name">Название группы</string>
+    <string name="hint_group_description">Группы помогают организовать серверы по окружению, региону или команде.</string>
+
+    <!-- Server Settings -->
+    <string name="server_delete_dialog_title">Удалить сервер?</string>
+    <string name="server_delete_dialog_body">Вы уверены, что хотите удалить «%1$s»? Все логи телеметрии и история команд будут удалены.</string>
+    <string name="server_settings_agent_pairing">Привязка агента</string>
+    <string name="server_token_revealed">Токен: %1$s</string>
+    <string name="server_token_masked">Токен: ••••••••••••••••••••••••</string>
+    <string name="section_monitoring_thresholds">Пороги мониторинга</string>
+    <string name="subtitle_monitoring_thresholds">Создавать инцидент при превышении лимита.</string>
+    <string name="label_cpu_threshold">Порог CPU</string>
+    <string name="label_ram_threshold">Порог RAM</string>
+    <string name="label_heartbeat_timeout">Таймаут отклика (Heartbeat)</string>
+    <string name="suffix_utilization">% нагрузки</string>
+    <string name="suffix_seconds">секунд</string>
+    <string name="hint_thresholds_range">CPU и RAM: 1–100% · Heartbeat: 15–300 секунд</string>
+    <string name="label_maintenance_mode">Режим обслуживания</string>
+    <string name="maintenance_on_description">Вкл. · Уведомления приостановлены на время плановых работ. Мониторинг продолжается.</string>
+    <string name="maintenance_off_description">Выкл. · Уведомления активны. Включите для паузы алертов на время работ. Мониторинг продолжается.</string>
+
+    <!-- Alerts -->
+    <string name="alerts_title">Уведомления</string>
+    <string name="filter_all">Все</string>
+    <string name="section_incident_feed">Лента инцидентов</string>
+    <string name="alerts_events_count_utc">Событий: %1$d · UTC</string>
+    <string name="alerts_empty_category">В этой категории нет инцидентов</string>
+    <string name="incident_status_ended">%1$s · Завершён %2$s</string>
+
+    <!-- Settings -->
+    <string name="settings_title">Настройки</string>
+    <string name="settings_profile_id_prefix">ID: %1$s…</string>
+    <string name="section_notifications">Уведомления</string>
+    <string name="settings_push_title">Критические push-уведомления</string>
+    <string name="settings_push_subtitle">Мгновенно сообщать о превышении порогов или простое</string>
+    <string name="section_security_devices">Безопасность и устройства</string>
+    <string name="settings_biometric_title">Вход по биометрии</string>
+    <string name="settings_biometric_subtitle">Включено для быстрого входа и команд терминала</string>
+    <string name="settings_2fa_title">Двухфакторная аутентификация</string>
+    <string name="settings_2fa_enabled_subtitle">TOTP-аутентификатор подключён</string>
+    <string name="settings_2fa_disabled_subtitle">Нажмите, чтобы настроить TOTP-аутентификатор</string>
+    <string name="settings_2fa_dialog_title">Двухфакторная аутентификация</string>
+    <string name="settings_2fa_dialog_body">Скопируйте этот секретный ключ или откройте аутентификатор, затем введите 6-значный код:</string>
+    <string name="section_language">Язык приложения</string>
+    <string name="lang_system">Системный</string>
+    <string name="lang_english">English</string>
+    <string name="lang_russian">Русский</string>
+</resources>

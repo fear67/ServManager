@@ -9,8 +9,10 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.example.servmanager.R
 import com.example.servmanager.ui.theme.*
 
 @Composable
@@ -19,7 +21,7 @@ fun TerminalCommandBar(
     onCommandChange: (String) -> Unit,
     onQueueClick: () -> Unit,
     modifier: Modifier = Modifier,
-    hintText: String = "Runs sequentially as ops-admin · Timeout 30 sec",
+    hintText: String = stringResource(R.string.terminal_bar_hint),
     enabled: Boolean = true
 ) {
     Surface(
@@ -29,7 +31,7 @@ fun TerminalCommandBar(
     ) {
         Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp)) {
             Text(
-                text = "Command",
+                text = stringResource(R.string.terminal_bar_label),
                 style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.SemiBold),
                 color = MaterialTheme.colorScheme.onSurface
             )
@@ -59,7 +61,8 @@ fun TerminalCommandBar(
                             value = command,
                             onValueChange = onCommandChange,
                             enabled = enabled,
-                            textStyle = ConsoleTextStyle.copy(color = MaterialTheme.colorScheme.onSurface),singleLine = true,
+                            textStyle = ConsoleTextStyle.copy(color = MaterialTheme.colorScheme.onSurface),
+                            singleLine = true,
                             modifier = Modifier.fillMaxWidth()
                         )
                     }
@@ -76,7 +79,7 @@ fun TerminalCommandBar(
                     contentPadding = PaddingValues(horizontal = 20.dp)
                 ) {
                     Text(
-                        text = "Queue",
+                        text = stringResource(R.string.action_queue),
                         style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.SemiBold)
                     )
                 }
