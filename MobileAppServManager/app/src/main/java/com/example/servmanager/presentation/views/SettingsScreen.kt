@@ -70,56 +70,7 @@ fun SettingsScreen(
     onIntent: (SettingsIntent) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    if (state.qrToken != null) {
-        AlertDialog(
-            onDismissRequest = { onIntent(SettingsIntent.DismissQrDialog) },
-            containerColor = MaterialTheme.colorScheme.surface,
-            title = {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    Icon(
-                        imageVector = Icons.Outlined.QrCode2,
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.primary
-                    )
-                    Text(
-                        text = "Session transfer token",
-                        style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold)
-                    )
-                }
-            },
-            text = {
-                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Text(
-                        text = "Scan or copy this temporary token on your new device. Expires in ${state.qrSecondsLeft}s.",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                    Surface(
-                        shape = RoundedCornerShape(12.dp),
-                        color = ServManagerTheme.colors.bgField,
-                        border = BorderStroke(1.dp, ServManagerTheme.colors.borderCard)
-                    ) {
-                        Text(
-                            text = state.qrToken,
-                            style = MaterialTheme.typography.labelSmall.copy(fontFamily = FontFamily.Monospace),
-                            color = MaterialTheme.colorScheme.onSurface,
-                            maxLines = 3,
-                            overflow = TextOverflow.Ellipsis,
-                            modifier = Modifier.padding(12.dp)
-                        )
-                    }
-                }
-            },
-            confirmButton = {
-                TextButton(onClick = { onIntent(SettingsIntent.DismissQrDialog) }) {
-                    Text("Close", color = ServManagerTheme.colors.textBrand)
-                }
-            }
-        )
-    }
+
     if (state.showTotpDialog) {
         val clipboardManager = androidx.compose.ui.platform.LocalClipboardManager.current
         val context = androidx.compose.ui.platform.LocalContext.current
@@ -442,45 +393,6 @@ fun SettingsScreen(
                                 modifier = Modifier.size(20.dp)
                             )
                         }
-                    }
-                    HorizontalDivider(thickness = 1.dp, color = ServManagerTheme.colors.borderCard)
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clickable { onIntent(SettingsIntent.GenerateQrClicked) }
-                            .padding(16.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.SpaceBetween
-                    ) {
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(12.dp)
-                        ) {
-                            Icon(
-                                imageVector = Icons.Outlined.QrCode2,
-                                contentDescription = null,
-                                tint = ServManagerTheme.colors.textBrand,
-                                modifier = Modifier.size(20.dp)
-                            )
-                            Column {
-                                Text(
-                                    text = "Link new device via QR",
-                                    style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.Bold),
-                                    color = MaterialTheme.colorScheme.onSurface
-                                )
-                                Text(
-                                    text = "Generate a 30-second one-time session token",
-                                    style = MaterialTheme.typography.labelSmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                                )
-                            }
-                        }
-                        Icon(
-                            imageVector = Icons.Outlined.ChevronRight,
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.size(20.dp)
-                        )
                     }
                 }
             }

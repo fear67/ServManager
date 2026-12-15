@@ -47,7 +47,8 @@ class ServerRepositoryImpl @Inject constructor(
                         localDataSource.deleteServer(deleted.id)
                     }
 
-                    localDataSource.saveServers(remote.map { it.toEntity() })
+                    val updatedEntities = remote.map { applyHeartbeatTimeout(it.toEntity()) }
+                    localDataSource.saveServers(updatedEntities)
                 }
                 kotlinx.coroutines.delay(10000L)
             }
@@ -60,7 +61,7 @@ class ServerRepositoryImpl @Inject constructor(
         return try {
             val remote = runCatching { remoteDataSource.getServerById(serverId) }.getOrNull()
             if (remote != null) {
-                val entity = remote.toEntity()
+                val entity = applyHeartbeatTimeout(remote.toEntity())
                 localDataSource.saveServer(entity)
                 return DomainResult.Success(entity.toDomain())
             }
@@ -142,6 +143,10 @@ class ServerRepositoryImpl @Inject constructor(
         return try {
             runCatching {
                 val remote = remoteDataSource.getGroups()
+                val remoteIds = remote.map { it.id }.toSet()
+                localDataSource.getGroups()
+                    .filter { it.id !in remoteIds }
+                    .forEach { localDataSource.deleteGroup(it.id) }
                 localDataSource.saveGroups(remote.map { it.toEntity() })
             }
             DomainResult.Success(localDataSource.getGroups().map { it.toDomain() })
@@ -213,23 +218,34 @@ class ServerRepositoryImpl @Inject constructor(
     }
 
     private fun parseIsoToMillis(isoString: String): Long? {
+        val normalized = isoString.trim()
+            .replace(Regex("\\.(\\d{3})\\d+"), ".$1")
+            .replace(Regex("([+-]00:?00)$"), "Z")
+
         val formats = listOf(
-            "yyyy-MM-dd'T'HH:mm:ss.SSSSSSXXX",
-            "yyyy-MM-dd'T'HH:mm:ss.SSSXXX",
-            "yyyy-MM-dd'T'HH:mm:ssXXX",
-            "yyyy-MM-dd'T'HH:mm:ss'Z'"
+            "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'",
+            "yyyy-MM-dd'T'HH:mm:ss'Z'",
+            "yyyy-MM-dd HH:mm:ss.SSS'Z'",
+            "yyyy-MM-dd HH:mm:ss'Z'"
         )
         for (pattern in formats) {
             try {
                 val sdf = java.text.SimpleDateFormat(pattern, java.util.Locale.US).apply {
                     timeZone = java.util.TimeZone.getTimeZone("UTC")
                 }
-                val date = sdf.parse(isoString)
+                val date = sdf.parse(normalized)
                 if (date != null) return date.time
             } catch (_: Exception) {
-                // Пробуем следующий формат
             }
         }
         return null
+    }
+
+    override suspend fun getCachedServerParameters(serverId: String): ServerParameters? {
+        return localDataSource.getServerParameters(serverId)?.toDomain()
+    }
+
+    override fun observeServerById(serverId: String): Flow<Server?> {
+        return localDataSource.observeServerById(serverId).map { it?.toDomain() }
     }
 }

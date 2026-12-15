@@ -47,4 +47,18 @@ class ServerLocalDataSource @Inject constructor(
     suspend fun getServersByGroup(groupId: String): List<ServerEntity> {
         return groupDao.getServersByGroup(groupId)
     }
+
+    fun observeServerById(serverId: String): Flow<ServerEntity?> = serverDao.observeServerById(serverId)
+
+    suspend fun deleteGroup(groupId: String) {
+        groupDao.deleteLinksByGroup(groupId)
+        groupDao.deleteGroupById(groupId)
+    }
+
+    suspend fun replaceGroupLinks(groupId: String, links: List<GroupServerLinkEntity>) {
+        groupDao.deleteLinksByGroup(groupId)
+        groupDao.insertGroupLinks(links)
+    }
+
+
 }

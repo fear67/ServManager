@@ -80,11 +80,27 @@ class ServerOverviewViewModel @Inject constructor(
     val effect = _effect.asSharedFlow()
 
     init {
-        loadServer()
+        observeServer()
         observeTelemetry()
         loadEvents()
     }
 
+    private fun observeServer() {
+        // 1. Мгновенно берем сервер из локальной БД Room (0 мс)
+        viewModelScope.launch {
+            serverRepository.observeServerById(serverId)
+                .catch { }
+                .collect { cachedServer ->
+                    if (cachedServer != null) {
+                        _state.update { it.copy(server = cachedServer) }
+                    }
+                }
+        }
+        // 2. В фоне запрашиваем свежие данные из сети (они обновят Room и триггернут collect выше)
+        viewModelScope.launch {
+            serverRepository.getServerById(serverId)
+        }
+    }
     private fun loadServer() {
         viewModelScope.launch {
             when (val res = serverRepository.getServerById(serverId)) {
@@ -105,12 +121,18 @@ class ServerOverviewViewModel @Inject constructor(
                 .catch { }
                 .collect { log ->
                     _state.update { it.copy(latestLog = log) }
+                    loadServer()
                 }
         }
     }
 
     private fun loadEvents() {
         viewModelScope.launch {
+            val cachedEvents = telemetryRepository.getCachedServerEvents(serverId)
+            if (cachedEvents.isNotEmpty()) {
+                _state.update { it.copy(events = cachedEvents) }
+            }
+
             when (val res = telemetryRepository.getServerEvents(serverId)) {
                 is DomainResult.Success -> _state.update { it.copy(events = res.data) }
                 is DomainResult.Error -> Unit
@@ -212,4 +234,7 @@ class ServerOverviewViewModel @Inject constructor(
             }
         }
     }
+
+
+
 }

@@ -138,6 +138,15 @@ class AuthRepositoryImpl @Inject constructor(
 
     override suspend fun getCurrentUser(): DomainResult<Profile?> {
         return try {
+            val userId = sessionStorage.getUserId()
+            if (!userId.isNullOrBlank()) {
+                runCatching {
+                    val remoteProfile = remoteDataSource.getProfile(userId)
+                    if (remoteProfile != null) {
+                        localDataSource.saveProfile(remoteProfile.toEntity())
+                    }
+                }
+            }
             DomainResult.Success(localDataSource.getCurrentProfile()?.toDomain())
         } catch (e: Exception) {
             DomainResult.Error(DomainError.UnknownError(e.message))
@@ -179,10 +188,13 @@ class AuthRepositoryImpl @Inject constructor(
             refreshToken = authResponse.refreshToken
         )
         sessionStorage.setTwoFactorVerified(true)
+        sessionStorage.setTotpEnabledCached(true)
     }
 
     override suspend fun isTotpEnabled(): Result<Boolean> = runCatching {
-        remoteDataSource.getVerifiedTotpFactorId() != null
+        val enabled = remoteDataSource.getVerifiedTotpFactorId() != null
+        sessionStorage.setTotpEnabledCached(enabled)
+        enabled
     }
 
     override suspend fun getVerifiedTotpFactorId(): Result<String?> = runCatching {
@@ -191,5 +203,13 @@ class AuthRepositoryImpl @Inject constructor(
 
     override fun markSessionComplete() {
         sessionStorage.setTwoFactorVerified(true)
+    }
+
+    override suspend fun getCachedUser(): Profile? {
+        return localDataSource.getCurrentProfile()?.toDomain()
+    }
+
+    override fun getCachedTotpEnabled(): Boolean {
+        return sessionStorage.isTotpEnabledCached()
     }
 }

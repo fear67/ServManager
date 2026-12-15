@@ -55,9 +55,6 @@ class SettingsViewModel @Inject constructor(
     private val authRepository: AuthRepository
 ) : ViewModel() {
 
-    private val _state = MutableStateFlow(SettingsUiState())
-    val state = _state.asStateFlow()
-
     private val _effect = MutableSharedFlow<SettingsEffect>()
     val effect = _effect.asSharedFlow()
 
@@ -67,7 +64,56 @@ class SettingsViewModel @Inject constructor(
         loadProfile()
         checkTotpStatus()
     }
+    private val _state = MutableStateFlow(
+        SettingsUiState(
+            isTotpEnabled = authRepository.getCachedTotpEnabled()
+        )
+    )
+    val state = _state.asStateFlow()
 
+    init {
+        loadCachedFirstThenRemote()
+    }
+
+    private fun loadCachedFirstThenRemote() {
+        viewModelScope.launch {
+            // 1. Мгновенно подставляем профиль из Room без ожидания сети
+            val cachedUser = authRepository.getCachedUser()
+            if (cachedUser != null) {
+                _state.update {
+                    it.copy(
+                        profile = cachedUser,
+                        pushEnabled = cachedUser.enable_push,
+                        isLoading = false
+                    )
+                }
+            }
+
+            // 2. Обновляем профиль из Supabase в фоне
+            when (val res = authRepository.getCurrentUser()) {
+                is DomainResult.Success -> {
+                    val user = res.data
+                    _state.update {
+                        it.copy(
+                            profile = user,
+                            pushEnabled = user?.enable_push ?: false,
+                            isLoading = false
+                        )
+                    }
+                }
+                is DomainResult.Error -> {
+                    _state.update { it.copy(isLoading = false) }
+                }
+            }
+        }
+
+        // 3. Обновляем статус 2FA из сети (бейдж уже показывает актуальное состояние из кэша)
+        viewModelScope.launch {
+            authRepository.isTotpEnabled().onSuccess { enabled ->
+                _state.update { it.copy(isTotpEnabled = enabled) }
+            }
+        }
+    }
     private fun loadProfile() {
         viewModelScope.launch {
             when (val res = authRepository.getCurrentUser()) {

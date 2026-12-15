@@ -17,4 +17,6 @@ interface ServerRepository {
     suspend fun getServersByGroup(groupId: String): DomainResult<List<Server>>
     suspend fun createGroup(name: String): DomainResult<ServerGroup>
     suspend fun assignServerToGroup(serverId: String, groupId: String): DomainResult<Unit>
+    suspend fun getCachedServerParameters(serverId: String): ServerParameters?
+    fun observeServerById(serverId: String): Flow<Server?>
 }

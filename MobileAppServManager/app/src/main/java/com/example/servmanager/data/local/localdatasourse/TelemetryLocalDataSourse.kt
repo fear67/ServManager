@@ -28,4 +28,12 @@ class TelemetryLocalDataSource @Inject constructor(
     suspend fun saveEvents(events: List<ServerEventEntity>) {
         telemetryDao.insertEvents(events)
     }
+
+    suspend fun deleteEventsNotIn(serverId: String, activeIds: List<String>) {
+        telemetryDao.deleteEventsNotIn(serverId, activeIds)
+    }
+
+    suspend fun clearEventsForServer(serverId: String) {
+        telemetryDao.clearEventsForServer(serverId)
+    }
 }

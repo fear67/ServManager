@@ -147,6 +147,7 @@ fun TerminalScreen(
                     statusText.equals("Online", ignoreCase = true) -> BadgeVariant.SUCCESS
                     statusText.equals("Critical", ignoreCase = true) -> BadgeVariant.ERROR
                     statusText.equals("Warning", ignoreCase = true) -> BadgeVariant.WARNING
+                    statusText.equals("Alert", ignoreCase = true) -> BadgeVariant.WARNING
                     else -> BadgeVariant.NEUTRAL
                 }
 
@@ -200,9 +201,11 @@ fun TerminalScreen(
             } else {
                 items(state.commands, key = { it.id ?: it.hashCode() }) { cmd ->
                     val statusVariant = when {
-                        cmd.status.equals("Completed", ignoreCase = true) ||
+                        cmd.status.equals("Success", ignoreCase = true) ||
+                                cmd.status.equals("Completed", ignoreCase = true) ||
                                 cmd.status.equals("Executed", ignoreCase = true) -> BadgeVariant.SUCCESS
-                        cmd.status.equals("Running", ignoreCase = true) -> BadgeVariant.INFO
+                        cmd.status.equals("Processing", ignoreCase = true) ||
+                                cmd.status.equals("Running", ignoreCase = true) -> BadgeVariant.INFO
                         cmd.status.equals("Failed", ignoreCase = true) ||
                                 cmd.status.equals("Error", ignoreCase = true) -> BadgeVariant.ERROR
                         else -> BadgeVariant.WARNING

@@ -27,7 +27,7 @@ class RegisterNewServerUseCase @Inject constructor(
         if (cleanName.isEmpty()) {
             return DomainResult.Error(DomainError.ValidationError("Укажите название сервера"))
         }
-        if (cleanIp.isEmpty() || !ipv4Regex.matches(cleanIp)) {
+        if (cleanIp.isNotEmpty() && !ipv4Regex.matches(cleanIp)) {
             return DomainResult.Error(DomainError.ValidationError("Некорректный IPv4-адрес"))
         }
         if (cleanOsType.isEmpty()) {
@@ -36,7 +36,7 @@ class RegisterNewServerUseCase @Inject constructor(
 
         return serverRepository.registerServer(
             name = cleanName,
-            ip = cleanIp,
+            ip = cleanIp.ifEmpty { "Auto" },
             os = cleanOs,
             osType = cleanOsType
         )

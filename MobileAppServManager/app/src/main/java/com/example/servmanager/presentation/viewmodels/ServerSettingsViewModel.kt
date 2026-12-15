@@ -14,6 +14,7 @@ import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import javax.inject.Inject
@@ -74,18 +75,49 @@ class ServerSettingsViewModel @Inject constructor(
     val effect = _effect.asSharedFlow()
 
     init {
+        observeServer()
         loadData()
     }
 
+    private fun observeServer() {
+        // 1. Мгновенно берем сервер из локальной БД Room (0 мс)
+        viewModelScope.launch {
+            serverRepository.observeServerById(serverId)
+                .catch { }
+                .collect { cachedServer ->
+                    if (cachedServer != null) {
+                        _state.update { it.copy(server = cachedServer) }
+                    }
+                }
+        }
+        // 2. В фоне запрашиваем свежие данные из сети (они обновят Room и триггернут collect выше)
+        viewModelScope.launch {
+            serverRepository.getServerById(serverId)
+        }
+    }
     private fun loadData() {
         viewModelScope.launch {
+            // 1. Мгновенно подставляем значения из локального кэша Room, если есть
+            val cachedParams = serverRepository.getCachedServerParameters(serverId)
+            if (cachedParams != null) {
+                _state.update {
+                    it.copy(
+                        baseParameters = cachedParams,
+                        cpuThreshold = cachedParams.CPU_threshold.toString(),
+                        ramThreshold = cachedParams.RAM_threshold.toString(),
+                        heartbeatTimeout = cachedParams.heartbeat_timeout.toString(),
+                        maintenanceMode = cachedParams.maintenance_mode,
+                        isLoading = false
+                    )
+                }
+            }
+
             val serverRes = serverRepository.getServerById(serverId)
             val paramsRes = serverRepository.getServerParameters(serverId)
+            val groupsRes = serverRepository.getGroups()
 
             val server = (serverRes as? DomainResult.Success)?.data
-            val params = (paramsRes as? DomainResult.Success)?.data
-
-            val groupsRes = serverRepository.getGroups()
+            val params = (paramsRes as? DomainResult.Success)?.data ?: cachedParams
             val groups = (groupsRes as? DomainResult.Success)?.data.orEmpty()
 
             _state.update {

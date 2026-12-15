@@ -35,7 +35,8 @@ data class ServerListUiState(
     val criticalCount: Int
         get() = visibleServers.count {
             it.Status.equals("Critical", ignoreCase = true) ||
-                    it.Status.equals("Warning", ignoreCase = true)
+                    it.Status.equals("Warning", ignoreCase = true) ||
+                    it.Status.equals("Alert", ignoreCase = true)
         }
 
     val offlineCount: Int

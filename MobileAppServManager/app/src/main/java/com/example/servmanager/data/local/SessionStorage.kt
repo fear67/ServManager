@@ -10,4 +10,6 @@ interface SessionStorage {
     fun getRefreshToken(): String?
     fun getUserId(): String?
     fun clearSession()
+    fun setTotpEnabledCached(enabled: Boolean)
+    fun isTotpEnabledCached(): Boolean
 }

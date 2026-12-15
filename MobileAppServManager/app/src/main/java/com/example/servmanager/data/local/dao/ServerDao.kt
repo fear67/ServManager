@@ -32,4 +32,7 @@ interface ServerDao {
 
     @Upsert
     suspend fun insertServerParameters(parameters: ServerParametersEntity)
+
+    @Query("SELECT * FROM servers WHERE id = :serverId LIMIT 1")
+    fun observeServerById(serverId: String): Flow<ServerEntity?>
 }

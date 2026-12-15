@@ -59,5 +59,14 @@ class SessionStorageImpl @Inject constructor(
         const val KEY_REFRESH_TOKEN = "refresh_token"
         const val KEY_USER_ID = "user_id"
         const val KEY_2FA_VERIFIED = "two_factor_verified"
+        const val KEY_TOTP_ENABLED_CACHED = "totp_enabled_cached"
+    }
+
+    override fun setTotpEnabledCached(enabled: Boolean) {
+        prefs.edit().putBoolean(KEY_TOTP_ENABLED_CACHED, enabled).apply()
+    }
+
+    override fun isTotpEnabledCached(): Boolean {
+        return prefs.getBoolean(KEY_TOTP_ENABLED_CACHED, false)
     }
 }

@@ -248,7 +248,8 @@ fun ServerListScreen(
                 val status = server.Status ?: "Offline"
                 val isOnline = status.equals("Online", ignoreCase = true)
                 val isCritical = status.equals("Critical", ignoreCase = true)
-                val isWarning = status.equals("Warning", ignoreCase = true)
+                val isWarning = status.equals("Warning", ignoreCase = true) ||
+                        status.equals("Alert", ignoreCase = true)
                 val isOffline = status.equals("Offline", ignoreCase = true)
 
                 val badgeVariant = when {

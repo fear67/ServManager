@@ -77,6 +77,7 @@ class AddResourceViewModel @Inject constructor(
                 is DomainResult.Success -> {
                     _state.update { it.copy(availableGroups = res.data) }
                 }
+
                 is DomainResult.Error -> Unit
             }
         }
@@ -87,24 +88,31 @@ class AddResourceViewModel @Inject constructor(
             is AddResourceIntent.TabSelected -> {
                 _state.update { it.copy(selectedTab = intent.tab, errorMessage = null) }
             }
+
             is AddResourceIntent.ServerNameChanged -> {
                 _state.update { it.copy(serverName = intent.value, errorMessage = null) }
             }
+
             is AddResourceIntent.ServerIpChanged -> {
                 _state.update { it.copy(serverIp = intent.value, errorMessage = null) }
             }
+
             is AddResourceIntent.ServerOsChanged -> {
                 _state.update { it.copy(serverOs = intent.value, errorMessage = null) }
             }
+
             is AddResourceIntent.OsTypeSelected -> {
                 _state.update { it.copy(selectedOsType = intent.osType, errorMessage = null) }
             }
+
             is AddResourceIntent.GroupSelected -> {
                 _state.update { it.copy(selectedGroupId = intent.groupId) }
             }
+
             is AddResourceIntent.GroupNameChanged -> {
                 _state.update { it.copy(groupName = intent.value, errorMessage = null) }
             }
+
             AddResourceIntent.SubmitClicked -> {
                 if (_state.value.selectedTab == AddResourceTab.SERVER) {
                     submitServer()
@@ -112,9 +120,11 @@ class AddResourceViewModel @Inject constructor(
                     submitGroup()
                 }
             }
+
             AddResourceIntent.BackClicked -> {
                 viewModelScope.launch { _effect.emit(AddResourceEffect.NavigateBack) }
             }
+
             AddResourceIntent.PairingDialogDoneClicked -> {
                 _state.update { it.copy(createdServer = null) }
                 viewModelScope.launch { _effect.emit(AddResourceEffect.NavigateBack) }
@@ -145,6 +155,7 @@ class AddResourceViewModel @Inject constructor(
                     }
                     _state.update { it.copy(isSubmitting = false, createdServer = createdServer) }
                 }
+
                 is DomainResult.Error -> {
                     val msg = when (val err = result.error) {
                         is DomainError.ValidationError -> err.message
@@ -172,22 +183,10 @@ class AddResourceViewModel @Inject constructor(
 
             when (val result = serverRepository.createGroup(cleanName)) {
                 is DomainResult.Success -> {
-                    val createdServer = result.data
-                    val targetGroupId = current.selectedGroupId
-                    if (!targetGroupId.isNullOrBlank()) {
-                        val linkRes = serverRepository.assignServerToGroup(createdServer.id, targetGroupId)
-                        if (linkRes is DomainResult.Error) {
-                            _state.update {
-                                it.copy(
-                                    isSubmitting = false,
-                                    errorMessage = "Сервер создан, но не удалось добавить в группу"
-                                )
-                            }
-                            return@launch
-                        }
-                    }
                     _state.update { it.copy(isSubmitting = false) }
+                    _effect.emit(AddResourceEffect.NavigateBack)
                 }
+
                 is DomainResult.Error -> {
                     val msg = if (result.error is DomainError.NetworkUnavailable) {
                         "Нет подключения к сети"

@@ -51,6 +51,12 @@ import com.example.servmanager.ui.theme.components.ErrorBanner
 import com.example.servmanager.ui.theme.components.PrimaryPillButton
 import com.example.servmanager.ui.theme.components.ServInputBox
 import com.example.servmanager.ui.theme.components.ServerIdentityHeader
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
 
 @Composable
 fun ServerSettingsRoute(
@@ -176,10 +182,19 @@ fun ServerSettingsScreen(
             // 1. Шапка сервера
             val statusText = server?.Status ?: "Online"
             val badgeVariant = when {
-                statusText.equals("Online", ignoreCase = true) -> BadgeVariant.SUCCESS
-                statusText.equals("Critical", ignoreCase = true) -> BadgeVariant.ERROR
-                statusText.equals("Warning", ignoreCase = true) -> BadgeVariant.WARNING
-                else -> BadgeVariant.NEUTRAL
+                statusText.equals("Online", ignoreCase = true) -> {
+                    BadgeVariant.SUCCESS
+                }
+                statusText.equals("Critical", ignoreCase = true) -> {
+                    BadgeVariant.ERROR
+                }
+                statusText.equals("Warning", ignoreCase = true) ||
+                        statusText.equals("Alert", ignoreCase = true) -> {
+                    BadgeVariant.WARNING
+                        }
+                else -> {
+                    BadgeVariant.NEUTRAL
+                }
             }
 
             ServerIdentityHeader(
@@ -196,122 +211,133 @@ fun ServerSettingsScreen(
                     )
                 }
             )
-            if (server != null) {
-                val isWin = server.OC_type.equals("Windows", ignoreCase = true)
-                val installCommand = if (isWin) {
-                    "irm https://servmanager.io | iex; servmanager-agent --id ${server.id} --token ${server.Token}"
-                } else {
-                    "curl -sSL https://servmanager.io | sudo bash -s -- --id ${server.id} --token ${server.Token}"
-                }
+            AnimatedVisibility(
+                visible = server != null,
+                enter = expandVertically(animationSpec = tween(350)) + fadeIn(animationSpec = tween(350)),
+                exit = shrinkVertically(animationSpec = tween(250)) + fadeOut(animationSpec = tween(250))
+            ) {
+                if (server != null) {
+                    val isWin = server.OC_type.equals("Windows", ignoreCase = true)
+                    val installCommand = if (isWin) {
+                        "mkdir C:\\ServManager 2>nul & cd /d C:\\ServManager & " +
+                                "pip install requests psutil && " +
+                                "python servmanager_agent.py --id ${server.id} --token ${server.Token}"
+                    } else {
+                        "mkdir -p ~/servmanager && cd ~/servmanager && " +
+                                "python3 -m venv venv && ./venv/bin/pip install requests psutil && " +
+                                "nohup ./venv/bin/python servmanager_agent.py " +
+                                "--id ${server.id} --token ${server.Token} > agent.log 2>&1 &"
+                    }
 
-                Surface(
-                    shape = RoundedCornerShape(18.dp),
-                    color = ServManagerTheme.colors.bgField,
-                    border = BorderStroke(1.dp, ServManagerTheme.colors.borderCard),
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    Column(
-                        modifier = Modifier.padding(16.dp),
-                        verticalArrangement = Arrangement.spacedBy(10.dp)
+                    Surface(
+                        shape = RoundedCornerShape(18.dp),
+                        color = ServManagerTheme.colors.bgField,
+                        border = BorderStroke(1.dp, ServManagerTheme.colors.borderCard),
+                        modifier = Modifier.fillMaxWidth()
                     ) {
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.SpaceBetween
+                        Column(
+                            modifier = Modifier.padding(16.dp),
+                            verticalArrangement = Arrangement.spacedBy(10.dp)
                         ) {
                             Row(
+                                modifier = Modifier.fillMaxWidth(),
                                 verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                                horizontalArrangement = Arrangement.SpaceBetween
                             ) {
-                                Icon(
-                                    imageVector = androidx.compose.material.icons.Icons.Outlined.Key,
-                                    contentDescription = null,
-                                    tint = ServManagerTheme.colors.textBrand,
-                                    modifier = Modifier.size(18.dp)
-                                )
-                                Text(
-                                    text = "Agent pairing",
-                                    style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.Bold),
-                                    color = MaterialTheme.colorScheme.onSurface
-                                )
-                            }
-
-                            Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                                IconButton(
-                                    onClick = { isTokenVisible = !isTokenVisible },
-                                    modifier = Modifier.size(28.dp)
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(8.dp)
                                 ) {
                                     Icon(
-                                        imageVector = if (isTokenVisible) {
-                                            androidx.compose.material.icons.Icons.Outlined.VisibilityOff
-                                        } else {
-                                            androidx.compose.material.icons.Icons.Outlined.Visibility
-                                        },
-                                        contentDescription = "Toggle token",
-                                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                                        modifier = Modifier.size(16.dp)
+                                        imageVector = Icons.Outlined.Key,
+                                        contentDescription = null,
+                                        tint = ServManagerTheme.colors.textBrand,
+                                        modifier = Modifier.size(18.dp)
+                                    )
+                                    Text(
+                                        text = "Agent pairing",
+                                        style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.Bold),
+                                        color = MaterialTheme.colorScheme.onSurface
                                     )
                                 }
-                                IconButton(
-                                    onClick = {
-                                        clipboard.setText(androidx.compose.ui.text.AnnotatedString(server.Token))
-                                    },
-                                    modifier = Modifier.size(28.dp)
+
+                                Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                                    IconButton(
+                                        onClick = { isTokenVisible = !isTokenVisible },
+                                        modifier = Modifier.size(28.dp)
+                                    ) {
+                                        Icon(
+                                            imageVector = if (isTokenVisible) {
+                                                Icons.Outlined.VisibilityOff
+                                            } else {
+                                                Icons.Outlined.Visibility
+                                            },
+                                            contentDescription = "Toggle token",
+                                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                            modifier = Modifier.size(16.dp)
+                                        )
+                                    }
+                                    IconButton(
+                                        onClick = {
+                                            clipboard.setText(androidx.compose.ui.text.AnnotatedString(server.Token))
+                                        },
+                                        modifier = Modifier.size(28.dp)
+                                    ) {
+                                        Icon(
+                                            imageVector = Icons.Outlined.ContentCopy,
+                                            contentDescription = "Copy token",
+                                            tint = ServManagerTheme.colors.textBrand,
+                                            modifier = Modifier.size(16.dp)
+                                        )
+                                    }
+                                }
+                            }
+
+                            Text(
+                                text = if (isTokenVisible) "Token: ${server.Token}" else "Token: ••••••••••••••••••••••••",
+                                style = MaterialTheme.typography.labelSmall.copy(
+                                    fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace
+                                ),
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                maxLines = 1,
+                                overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
+                            )
+
+                            Surface(
+                                shape = RoundedCornerShape(10.dp),
+                                color = MaterialTheme.colorScheme.surface,
+                                border = BorderStroke(1.dp, ServManagerTheme.colors.borderCard),
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .clickable {
+                                        clipboard.setText(androidx.compose.ui.text.AnnotatedString(installCommand))
+                                    }
+                            ) {
+                                Row(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .padding(horizontal = 12.dp, vertical = 10.dp),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.SpaceBetween
                                 ) {
+                                    Text(
+                                        text = installCommand,
+                                        style = MaterialTheme.typography.labelSmall.copy(
+                                            fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace
+                                        ),
+                                        color = MaterialTheme.colorScheme.onSurface,
+                                        maxLines = 2,
+                                        overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+                                        modifier = Modifier.weight(1f)
+                                    )
+                                    Spacer(modifier = Modifier.width(8.dp))
                                     Icon(
-                                        imageVector = androidx.compose.material.icons.Icons.Outlined.ContentCopy,
-                                        contentDescription = "Copy token",
+                                        imageVector = Icons.Outlined.ContentCopy,
+                                        contentDescription = "Copy install command",
                                         tint = ServManagerTheme.colors.textBrand,
                                         modifier = Modifier.size(16.dp)
                                     )
                                 }
-                            }
-                        }
-
-                        Text(
-                            text = if (isTokenVisible) "Token: ${server.Token}" else "Token: ••••••••••••••••••••••••",
-                            style = MaterialTheme.typography.labelSmall.copy(
-                                fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace
-                            ),
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            maxLines = 1,
-                            overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
-                        )
-
-                        Surface(
-                            shape = RoundedCornerShape(10.dp),
-                            color = MaterialTheme.colorScheme.surface,
-                            border = BorderStroke(1.dp, ServManagerTheme.colors.borderCard),
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .clickable {
-                                    clipboard.setText(androidx.compose.ui.text.AnnotatedString(installCommand))
-                                }
-                        ) {
-                            Row(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .padding(horizontal = 12.dp, vertical = 10.dp),
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.SpaceBetween
-                            ) {
-                                Text(
-                                    text = installCommand,
-                                    style = MaterialTheme.typography.labelSmall.copy(
-                                        fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace
-                                    ),
-                                    color = MaterialTheme.colorScheme.onSurface,
-                                    maxLines = 2,
-                                    overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
-                                    modifier = Modifier.weight(1f)
-                                )
-                                Spacer(modifier = Modifier.width(8.dp))
-                                Icon(
-                                    imageVector = androidx.compose.material.icons.Icons.Outlined.ContentCopy,
-                                    contentDescription = "Copy install command",
-                                    tint = ServManagerTheme.colors.textBrand,
-                                    modifier = Modifier.size(16.dp)
-                                )
                             }
                         }
                     }

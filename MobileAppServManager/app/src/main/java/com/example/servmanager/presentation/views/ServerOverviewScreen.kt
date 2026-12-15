@@ -140,7 +140,8 @@ fun ServerOverviewScreen(
             val badgeVariant = when {
                 statusText.equals("Online", ignoreCase = true) -> BadgeVariant.SUCCESS
                 statusText.equals("Critical", ignoreCase = true) -> BadgeVariant.ERROR
-                statusText.equals("Warning", ignoreCase = true) -> BadgeVariant.WARNING
+                statusText.equals("Warning", ignoreCase = true) ||
+                        statusText.equals("Alert", ignoreCase = true) -> BadgeVariant.WARNING
                 else -> BadgeVariant.NEUTRAL
             }
 
@@ -439,14 +440,21 @@ private fun formatUptime(uptimeSeconds: Long?): String {
     return "${days}d ${hours}h ${minutes}m"
 }
 private fun mapEventVisuals(event: ServerEvent): Pair<BadgeVariant, ImageVector> {
+    val isResolved = event.status.equals("resolved", ignoreCase = true) ||
+            event.status.equals("completed", ignoreCase = true)
+    if (isResolved) {
+        return BadgeVariant.SUCCESS to Icons.Outlined.CheckCircleOutline
+    }
+
     val typeLower = event.type.lowercase()
     return when {
         typeLower.contains("heartbeat") || typeLower.contains("offline") ->
             BadgeVariant.ERROR to Icons.Outlined.MonitorHeart
-        typeLower.contains("threshold") || typeLower.contains("cpu") || typeLower.contains("ram") ->
+        typeLower.contains("critical") || typeLower.contains("threshold") ||
+                typeLower.contains("cpu") || typeLower.contains("ram") || typeLower.contains("disk") ->
             BadgeVariant.WARNING to Icons.Outlined.WarningAmber
         else ->
-            BadgeVariant.INFO to Icons.Outlined.Check
+            BadgeVariant.INFO to Icons.Outlined.Info
     }
 }
 private fun buildResolutionText(event: ServerEvent): String {

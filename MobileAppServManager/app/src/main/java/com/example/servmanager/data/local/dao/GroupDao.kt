@@ -34,4 +34,10 @@ interface GroupDao {
         ORDER BY servers.name ASC
     """)
     suspend fun getServersByGroup(groupId: String): List<ServerEntity>
+
+    @Query("DELETE FROM server_groups WHERE id = :groupId")
+    suspend fun deleteGroupById(groupId: String)
+
+    @Query("DELETE FROM group_server_links WHERE `group` = :groupId")
+    suspend fun deleteLinksByGroup(groupId: String)
 }

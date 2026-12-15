@@ -75,7 +75,12 @@ class TelemetryRepositoryImpl @Inject constructor(
 
             if (remote != null) {
                 val entities = remote.map { it.toEntity() }
-                localDataSource.saveEvents(entities)
+                if (entities.isEmpty()) {
+                    localDataSource.clearEventsForServer(serverId)
+                } else {
+                    localDataSource.deleteEventsNotIn(serverId, entities.map { it.id })
+                    localDataSource.saveEvents(entities)
+                }
                 DomainResult.Success(entities.map { it.toDomain() })
             } else {
                 DomainResult.Success(localDataSource.getServerEvents(serverId).map { it.toDomain() })
@@ -83,5 +88,15 @@ class TelemetryRepositoryImpl @Inject constructor(
         } catch (e: Exception) {
             DomainResult.Error(DomainError.UnknownError(e.message))
         }
+    }
+
+    override suspend fun getCachedTelemetryHistory(serverId: String, period: TelemetryPeriod): List<ServerLog> {
+        return localDataSource.getTelemetryHistory(serverId, limit = period.hours * 240)
+            .map { it.toDomain() }
+            .reversed()
+    }
+
+    override suspend fun getCachedServerEvents(serverId: String): List<ServerEvent> {
+        return localDataSource.getServerEvents(serverId).map { it.toDomain() }
     }
 }

@@ -27,4 +27,10 @@ interface TelemetryDao {
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertEvents(events: List<ServerEventEntity>)
+
+    @Query("DELETE FROM server_events WHERE server = :serverId AND id NOT IN (:activeIds)")
+    suspend fun deleteEventsNotIn(serverId: String, activeIds: List<String>)
+
+    @Query("DELETE FROM server_events WHERE server = :serverId")
+    suspend fun clearEventsForServer(serverId: String)
 }

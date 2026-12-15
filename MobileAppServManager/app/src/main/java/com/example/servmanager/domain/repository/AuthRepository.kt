@@ -17,6 +17,7 @@ interface AuthRepository {
     suspend fun confirmTotpEnrollment(factorId: String, code: String): Result<Unit>
     suspend fun isTotpEnabled(): Result<Boolean>
     suspend fun getVerifiedTotpFactorId(): Result<String?>
-
+    suspend fun getCachedUser(): Profile?
+    fun getCachedTotpEnabled(): Boolean
     fun markSessionComplete()
 }
