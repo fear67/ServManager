@@ -24,6 +24,9 @@ android {
     }
 
     buildTypes {
+        debug {
+            enableUnitTestCoverage = true
+        }
         release {
             optimization {
                 enable = false
@@ -88,3 +91,4 @@ dependencies {
 
     implementation("androidx.biometric:biometric:1.1.0")
 }
+
