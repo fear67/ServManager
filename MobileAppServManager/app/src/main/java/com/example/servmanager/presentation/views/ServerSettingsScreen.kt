@@ -219,16 +219,11 @@ fun ServerSettingsScreen(
             ) {
                 if (server != null) {
                     val isWin = server.OC_type.equals("Windows", ignoreCase = true)
-                    val installCommand = if (isWin) {
-                        "mkdir C:\\ServManager 2>nul & cd /d C:\\ServManager & " +
-                                "pip install requests psutil && " +
-                                "python servmanager_agent.py --id ${server.id} --token ${server.Token}"
-                    } else {
-                        "mkdir -p ~/servmanager && cd ~/servmanager && " +
-                                "python3 -m venv venv && ./venv/bin/pip install requests psutil && " +
-                                "nohup ./venv/bin/python servmanager_agent.py " +
-                                "--id ${server.id} --token ${server.Token} > agent.log 2>&1 &"
-                    }
+                    val installCommand = com.example.servmanager.presentation.utils.AgentInstallGuide.buildCommand(
+                        serverId = server.id,
+                        token = server.Token,
+                        osType = server.OC_type
+                    )
                     Surface(
                         shape = RoundedCornerShape(18.dp),
                         color = ServManagerTheme.colors.bgField,
@@ -327,8 +322,6 @@ fun ServerSettingsScreen(
                                             fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace
                                         ),
                                         color = MaterialTheme.colorScheme.onSurface,
-                                        maxLines = 2,
-                                        overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
                                         modifier = Modifier.weight(1f)
                                     )
                                     Spacer(modifier = Modifier.width(8.dp))

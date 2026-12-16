@@ -79,17 +79,11 @@ fun AddServerScreen(
     val createdServer = state.createdServer
 
     if (createdServer != null) {
-        val isWin = createdServer.OC_type.equals("Windows", ignoreCase = true)
-        val installCommand = if (isWin) {
-            "mkdir C:\\ServManager 2>nul & cd /d C:\\ServManager & " +
-                    "pip install requests psutil && " +
-                    "python servmanager_agent.py --id ${createdServer.id} --token ${createdServer.Token}"
-        } else {
-            "mkdir -p ~/servmanager && cd ~/servmanager && " +
-                    "python3 -m venv venv && ./venv/bin/pip install requests psutil && " +
-                    "nohup ./venv/bin/python servmanager_agent.py " +
-                    "--id ${createdServer.id} --token ${createdServer.Token} > agent.log 2>&1 &"
-        }
+        val installCommand = com.example.servmanager.presentation.utils.AgentInstallGuide.buildCommand(
+            serverId = createdServer.id,
+            token = createdServer.Token,
+            osType = createdServer.OC_type
+        )
 
         AlertDialog(
             onDismissRequest = {},
@@ -111,9 +105,11 @@ fun AddServerScreen(
                         shape = RoundedCornerShape(12.dp),
                         color = ServManagerTheme.colors.bgField,
                         border = BorderStroke(1.dp, ServManagerTheme.colors.borderCard),
-                        modifier = Modifier.clickable {
-                            clipboard.setText(androidx.compose.ui.text.AnnotatedString(installCommand))
-                        }
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clickable {
+                                clipboard.setText(androidx.compose.ui.text.AnnotatedString(installCommand))
+                            }
                     ) {
                         Text(
                             text = installCommand,

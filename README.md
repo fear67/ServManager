@@ -70,20 +70,41 @@
 3. Выполните синхронизацию Gradle и запустите конфигурацию `app` на устройстве/эмуляторе (Android 7.0+ / API 24+) или установите готовый `ServManager.apk`.
 
 ### 2. Серверный агент мониторинга (`servmanager_agent.py`)
-1. В приложении откройте вкладку **Добавить сервер**, укажите имя и тип ОС (Linux/Windows).
-2. Поместите файл `servmanager_agent.py` на целевой сервер и выполните команду:
-   * **Linux:**
-     ```bash
-     mkdir -p ~/servmanager && cd ~/servmanager
-     python3 -m venv venv && ./venv/bin/pip install requests psutil
-     nohup ./venv/bin/python servmanager_agent.py --id <SERVER_UUID из приложения> --token <SERVER_TOKEN из приложения> > agent.log 2>&1 &
-     ```
-   * **Windows:**
-     ```cmd
-     mkdir C:\ServManager && cd /d C:\ServManager
-     pip install requests psutil
-     python servmanager_agent.py --id <SERVER_UUID из приложения> --token <SERVER_TOKEN из приложения>
-     ```
+
+Зарегистрируйте сервер в приложении **ServManager**, скопируйте его `ID` и `Token` (или готовую команду из карточки настроек сервера) и выполните шаги ниже на целевом сервере.
+
+#### Установка на Linux (Ubuntu / Debian)
+1. Установите зависимости Python и разрешите выполнение системных команд без запроса пароля:
+   ```bash
+   sudo apt update
+   sudo apt install -y python3-venv python3-pip
+   echo "\$USER ALL=(ALL) NOPASSWD: ALL" | sudo tee /etc/sudoers.d/servmanager
+   sudo chmod 0440 /etc/sudoers.d/servmanager
+   ```
+2. Создайте директорию, скачайте скрипт из репозитория и установите библиотеки:
+   ```bash
+   mkdir -p ~/servmanager && cd ~/servmanager
+   curl -fsSL "https://githubusercontent.com<USER>/<REPO>/main/servmanager_agent.py" -o servmanager_agent.py
+   python3 -m venv venv
+   ./venv/bin/pip install requests psutil
+   ```
+3. Запустите агент в фоновом режиме (или настройте службу `systemd` для автозапуска после перезагрузки):
+   ```bash
+   nohup ./venv/bin/python servmanager_agent.py --id <SERVER_UUID> --token <SERVER_TOKEN> > agent.log 2>&1 &
+   ```
+
+#### Установка на Windows
+1. Создайте рабочую директорию и скачайте скрипт из репозитория:
+   ```cmd
+   mkdir C:\ServManager
+   cd /d C:\ServManager
+   curl -L "https://githubusercontent.com<USER>/<REPO>/main/servmanager_agent.py" -o servmanager_agent.py
+   ```
+2. Установите зависимости и запустите агент:
+   ```cmd
+   pip install requests psutil
+   python servmanager_agent.py --id <SERVER_UUID> --token <SERVER_TOKEN>
+   ```
 
 ---
 

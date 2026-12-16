@@ -18,6 +18,7 @@ current_cwd = os.getcwd()
 last_incident_closed_at = 0.0
 INCIDENT_COOLDOWN_SEC = 300
 
+
 def get_headers(server_token: str) -> dict:
     return {
         "apikey": SUPABASE_ANON_KEY,
@@ -43,6 +44,42 @@ def decode_console_bytes(data: bytes | None) -> str:
                 continue
         return data.decode("cp866", errors="replace")
     return data.decode("utf-8", errors="replace")
+
+
+def detect_os_pretty_name() -> str:
+    if platform.system() == "Windows":
+        return f"Windows {platform.release()}"
+    try:
+        if os.path.isfile("/etc/os-release"):
+            with open("/etc/os-release", "r", encoding="utf-8") as f:
+                for line in f:
+                    if line.startswith("PRETTY_NAME="):
+                        return line.split("=", 1)[1].strip().strip('"')
+    except Exception:
+        pass
+    return f"{platform.system()} {platform.release()}"
+
+
+def sync_host_metadata(server_id: str, server_token: str):
+    """При старте обновляет название дистрибутива ОС в БД, если оно не задано."""
+    headers = get_headers(server_token)
+    try:
+        r = requests.get(
+            f"{SUPABASE_URL}/rest/v1/{SERVERS_TABLE}?id=eq.{server_id}&select=OC",
+            headers=headers,
+            timeout=10,
+        )
+        rows = r.json() if r.ok else []
+        if rows and rows[0].get("OC") in (None, "", "Linux", "Windows"):
+            os_name = detect_os_pretty_name()
+            requests.patch(
+                f"{SUPABASE_URL}/rest/v1/{SERVERS_TABLE}?id=eq.{server_id}",
+                headers=headers,
+                json={"OC": os_name},
+                timeout=10,
+            )
+    except Exception as e:
+        print(f"[Host Metadata Warning] {e}")
 
 
 def collect_and_send_telemetry(server_id: str, server_token: str):
@@ -138,6 +175,7 @@ def has_active_incident(server_id: str, headers: dict) -> bool:
         print(f"[Incident Check Error] {r.status_code}: {r.text}")
         return False
     return len(r.json()) > 0
+
 
 def handle_incident_open(
     server_id: str,
@@ -239,7 +277,7 @@ def execute_shell_command(command_text: str) -> tuple[str, str]:
             return f"Changed directory to: {current_cwd}", "Success"
         return f"Directory not found: {new_path}", "Failed"
 
-    # 2. Фоновый запуск долгих процессов через префикс "bg " (без таймаута 30с)
+    # 2. Фоновый запуск долгих процессов через префикс "bg "
     if cmd.lower().startswith("bg "):
         bg_cmd = cmd[3:].strip()
         try:
@@ -267,13 +305,15 @@ def execute_shell_command(command_text: str) -> tuple[str, str]:
         except Exception as e:
             return f"Background start error: {e}", "Failed"
 
-    # 3. Обычные команды с корректным декодированием кодировки консоли
+
+# 3. Обычные команды с stdin=DEVNULL (чтобы интерактивные запросы пароля не вешали агент)
     try:
         proc = subprocess.run(
             cmd,
             shell=True,
             cwd=current_cwd,
             capture_output=True,
+            stdin=subprocess.DEVNULL,
             timeout=30,
         )
         stdout_str = decode_console_bytes(proc.stdout)
@@ -287,6 +327,21 @@ def execute_shell_command(command_text: str) -> tuple[str, str]:
         return "Error: Command timed out after 30s", "Failed"
     except Exception as e:
         return f"Execution error: {e}", "Failed"
+
+
+def prepare_linux_power_command(command_text: str) -> str:
+    """Адаптирует команду питания на Linux под права текущего пользователя и графическую сессию."""
+    if platform.system() == "Windows":
+        return command_text
+    is_root = hasattr(os, "geteuid") and os.geteuid() == 0
+    prefix = "" if is_root else "sudo -n "
+    cmd = command_text.strip().lower()
+
+    if "reboot" in cmd or "init 6" in cmd:
+        return f"{prefix}systemctl reboot -i"
+    if "shutdown" in cmd or "poweroff" in cmd or "halt" in cmd or "init 0" in cmd:
+        return f"{prefix}systemctl poweroff -i"
+    return command_text
 
 
 def poll_and_execute_commands(server_id: str, server_token: str):
@@ -313,13 +368,14 @@ def poll_and_execute_commands(server_id: str, server_token: str):
 
         # Команды выключения/перезагрузки: сначала фиксируем Success и Offline в БД
         if is_power_cmd:
+            final_power_cmd = prepare_linux_power_command(command_text)
             requests.patch(
                 f"{SUPABASE_URL}/rest/v1/Commands_queue?id=eq.{cmd_id}",
                 headers=headers,
                 json={
                     "status": "Success",
                     "datetime_execution": iso_now(),
-                    "server_output": f"[{current_cwd}]\nPower command accepted. Executing: {command_text}",
+                    "server_output": f"[{current_cwd}]\nPower command accepted. Executing: {final_power_cmd}",
                 },
                 timeout=10,
             )
@@ -329,9 +385,9 @@ def poll_and_execute_commands(server_id: str, server_token: str):
                 json={"Status": "Offline"},
                 timeout=10,
             )
-            print(f"[CMD #{cmd_id}] Power command confirmed in DB. Shutting down/rebooting...")
+            print(f"[CMD #{cmd_id}] Power command confirmed in DB. Executing: {final_power_cmd}")
             time.sleep(1.5)
-            subprocess.Popen(command_text, shell=True)
+            subprocess.Popen(final_power_cmd, shell=True, stdin=subprocess.DEVNULL)
             continue
 
         requests.patch(
@@ -365,8 +421,9 @@ def main():
     parser.add_argument("--token", required=True, help="Server Token UUID")
     args = parser.parse_args()
 
-    print(f"Starting ServManager Agent for server {args.id}...")
+    print(f"Starting ServManager Agent ({detect_os_pretty_name()}) for server {args.id}...")
     print(f"Initial directory: {current_cwd}")
+    sync_host_metadata(args.id, args.token)
     last_telemetry = 0.0
 
     while True:
