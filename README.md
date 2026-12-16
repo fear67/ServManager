@@ -7,7 +7,7 @@
 ## Скачать релиз (APK)
 
 * **Актуальная версия:** `v1.0` (подписанный Release APK с минификацией R8)
-* **Прямая ссылка на скачивание:** [ServManager-v1.0.apk](./releases/ServManager-v1.0.apk) *(замените на ссылку из GitHub/GitLab Releases)*
+* **Прямая ссылка на скачивание:** [ServManager-v1.0.apk](./releases/ServManager.apk) 
 * **QR-код для установки на смартфон:** `docs/apk-qr.png`
 
 ---
@@ -63,7 +63,7 @@
 ### 1. Android-приложение
 1. Клонируйте репозиторий:
    ```bash
-   git clone <URL_вашего_репозитория>
+   git clone https://github.com/fear67/ServManager.git
    cd MobileAppServManager
    ```
 2. Откройте проект в **Android Studio** (JDK 17, Gradle 9.x).
@@ -76,13 +76,13 @@
      ```bash
      mkdir -p ~/servmanager && cd ~/servmanager
      python3 -m venv venv && ./venv/bin/pip install requests psutil
-     nohup ./venv/bin/python servmanager_agent.py --id <SERVER_UUID> --token <SERVER_TOKEN> > agent.log 2>&1 &
+     nohup ./venv/bin/python servmanager_agent.py --id <SERVER_UUID из приложения> --token <SERVER_TOKEN из приложения> > agent.log 2>&1 &
      ```
    * **Windows:**
      ```cmd
      mkdir C:\ServManager && cd /d C:\ServManager
      pip install requests psutil
-     python servmanager_agent.py --id <SERVER_UUID> --token <SERVER_TOKEN>
+     python servmanager_agent.py --id <SERVER_UUID из приложения> --token <SERVER_TOKEN из приложения>
      ```
 
 ---
@@ -103,4 +103,3 @@
   ```
   HTML-отчёт доступен в `docs/index.html` и `app/build/reports/coverage/test/debug/index.html`.
 
----
