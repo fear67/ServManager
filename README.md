@@ -7,7 +7,7 @@
 ## Скачать релиз (APK)
 
 * **Актуальная версия:** `v1.0` (подписанный Release APK с минификацией R8)
-* **Прямая ссылка на скачивание:** [ServManager-v1.0.apk](./releases/ServManager.apk) 
+* **Прямая ссылка на скачивание:** [ServManager-v1.0.apk](https://github.com/fear67/ServManager/releases/download/v1.0-rc/ServManager.apk) 
 * **QR-код для установки на смартфон:** `docs/apk-qr.png`
 
 ---
@@ -40,7 +40,7 @@
 
 | Список серверов | Обзор сервера и телеметрия | Защищённый терминал |
 | :---: | :---: | :---: |
-| ![Servers](docs/screenshots/servers.jpg) | ![Overview](docs/screenshots/overview.jpg) | ![Terminal](docs/screenshots/terminal.jpg) |
+| ![Servers](docs/screeshots/servers.jpg) | ![Overview](docs/screeshots/overview.jpg) | ![Terminal](docs/screeshots/terminal.jpg) |
 
 ---
 
