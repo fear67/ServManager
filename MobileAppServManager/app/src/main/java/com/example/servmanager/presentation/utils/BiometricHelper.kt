@@ -2,20 +2,18 @@ package com.example.servmanager.presentation.utils
 
 
 import android.content.Context
-import android.content.ContextWrapper
-import androidx.biometric.BiometricManager
-import androidx.biometric.BiometricPrompt
-import androidx.core.content.ContextCompat
-import androidx.fragment.app.FragmentActivity
+import com.example.servmanager.domain.hardware.BiometricAuthenticator
+import com.example.servmanager.domain.hardware.BiometricAuthenticatorImpl
 
+/**
+ * UI-адаптер поверх интерфейса [BiometricAuthenticator] для Compose-экранов.
+ */
 object BiometricHelper {
 
+    private val authenticator: BiometricAuthenticator = BiometricAuthenticatorImpl()
+
     fun canAuthenticate(context: Context): Boolean {
-        val manager = BiometricManager.from(context)
-        val authenticators = BiometricManager.Authenticators.BIOMETRIC_STRONG or
-                BiometricManager.Authenticators.BIOMETRIC_WEAK or
-                BiometricManager.Authenticators.DEVICE_CREDENTIAL
-        return manager.canAuthenticate(authenticators) == BiometricManager.BIOMETRIC_SUCCESS
+        return authenticator.canAuthenticate(context)
     }
 
     fun showPrompt(
@@ -25,45 +23,12 @@ object BiometricHelper {
         onSuccess: () -> Unit,
         onError: (String) -> Unit
     ) {
-        val activity = context.findFragmentActivity()
-        if (activity == null) {
-            onError("Не удалось запустить биометрию")
-            return
-        }
-
-        val executor = ContextCompat.getMainExecutor(activity)
-        val prompt = BiometricPrompt(
-            activity,
-            executor,
-            object : BiometricPrompt.AuthenticationCallback() {
-                override fun onAuthenticationSucceeded(result: BiometricPrompt.AuthenticationResult) {
-                    super.onAuthenticationSucceeded(result)
-                    onSuccess()
-                }
-
-                override fun onAuthenticationError(errorCode: Int, errString: CharSequence) {
-                    super.onAuthenticationError(errorCode, errString)
-                    onError(errString.toString())
-                }
-            }
+        authenticator.authenticate(
+            hostContext = context,
+            title = title,
+            subtitle = subtitle,
+            onSuccess = onSuccess,
+            onError = onError
         )
-
-        val promptInfo = BiometricPrompt.PromptInfo.Builder()
-            .setTitle(title)
-            .setSubtitle(subtitle)
-            .setAllowedAuthenticators(
-                BiometricManager.Authenticators.BIOMETRIC_STRONG or
-                        BiometricManager.Authenticators.BIOMETRIC_WEAK or
-                        BiometricManager.Authenticators.DEVICE_CREDENTIAL
-            )
-            .build()
-
-        prompt.authenticate(promptInfo)
-    }
-
-    private tailrec fun Context.findFragmentActivity(): FragmentActivity? = when (this) {
-        is FragmentActivity -> this
-        is ContextWrapper -> baseContext.findFragmentActivity()
-        else -> null
     }
 }

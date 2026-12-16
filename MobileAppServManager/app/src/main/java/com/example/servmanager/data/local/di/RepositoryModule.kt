@@ -6,6 +6,8 @@ import com.example.servmanager.data.repository.CommandRepositoryImpl
 import com.example.servmanager.data.repository.ServerRepositoryImpl
 import com.example.servmanager.data.repository.SessionStorageImpl
 import com.example.servmanager.data.repository.TelemetryRepositoryImpl
+import com.example.servmanager.domain.hardware.BiometricAuthenticator
+import com.example.servmanager.domain.hardware.BiometricAuthenticatorImpl
 import com.example.servmanager.domain.repository.AuthRepository
 import com.example.servmanager.domain.repository.CommandRepository
 import com.example.servmanager.domain.repository.ServerRepository
@@ -39,4 +41,8 @@ abstract class RepositoryModule {
     @Binds
     @Singleton
     abstract fun bindTelemetryRepository(impl: TelemetryRepositoryImpl): TelemetryRepository
+
+    @Binds
+    @Singleton
+    abstract fun bindBiometricAuthenticator(impl: BiometricAuthenticatorImpl): BiometricAuthenticator
 }
