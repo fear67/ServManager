@@ -7,7 +7,7 @@
 ## Скачать релиз (APK)
 
 * **Актуальная версия:** `v1.0` (подписанный Release APK с минификацией R8)
-* **Прямая ссылка на скачивание:** [ServManager-v1.0.apk](https://github.com/fear67/ServManager/releases/download/v1.0-rc/ServManager.apk) 
+* **Прямая ссылка на скачивание:** [ServManager-v1.0.apk](https://github.com/fear67/ServManager/releases/download/v1.0.1/ServManager.apk) 
 * **QR-код для установки на смартфон:** `docs/apk-qr.png`
 
 ---
